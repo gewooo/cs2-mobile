@@ -1,0 +1,95 @@
+<!-- CitiSense Email Confirmation Template for Supabase -->
+<!-- Copy this HTML into Supabase Dashboard > Authentication > Email Templates > Confirm Signup -->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Your CitiSense Account</title>
+</head>
+
+<body
+    style="margin: 0; padding: 0; background-color: #f0f4ff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <table role="presentation" style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <td align="center" style="padding: 40px 20px;">
+
+                <!-- Card Container -->
+                <table role="presentation"
+                    style="max-width: 480px; width: 100%; background-color: #ffffff; border-radius: 16px; box-shadow: 0 4px 24px rgba(74, 114, 255, 0.15);">
+                    <tr>
+                        <td align="center" style="padding: 56px 40px; text-align: center;">
+
+                            <!-- Welcome Icon (Avatar) -->
+                            <table role="presentation" style="margin: 0 auto 24px;">
+                                <tr>
+                                    <td align="center">
+                                        <img src="https://spzftadiedujzmsmhyzf.supabase.co/storage/v1/object/sign/brand/avatar_1.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8wOWNlMTc1My03OWIwLTRlYjQtOTQxYy1iYzFmMzQ3ZWZjZjciLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJicmFuZC9hdmF0YXJfMS5wbmciLCJpYXQiOjE3Njg4NDA0NjYsImV4cCI6MTgwMDM3NjQ2Nn0.NtjpSryWRwpZ16-qoM4r0Ew71JKx8pFdeabq9xEjwgM"
+                                            alt="Welcome"
+                                            style="width: 120px; height: 120px; border-radius: 50%; display: block; border: 3px solid #e8f0ff;" />
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Title: Welcome to -->
+                            <h2
+                                style="color: #1a1a2e; font-size: 24px; font-weight: 700; margin: 0 0 8px; text-align: center;">
+                                Welcome to</h2>
+
+                            <!-- Logo Blue -->
+                            <table role="presentation" style="margin: 0 auto 32px;">
+                                <tr>
+                                    <td align="center">
+                                        <img src="https://spzftadiedujzmsmhyzf.supabase.co/storage/v1/object/sign/brand/logo_blue.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8wOWNlMTc1My03OWIwLTRlYjQtOTQxYy1iYzFmMzQ3ZWZjZjciLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJicmFuZC9sb2dvX2JsdWUucG5nIiwiaWF0IjoxNzY4ODQxOTgwLCJleHAiOjE4MDAzNzc5ODB9.DX7aWPIZqiuXr5GNMxDhXchqt6M8Tj3PO8bp12fu6xI"
+                                            alt="CitiSense" style="height: 40px; width: auto; display: block;" />
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Subtitle -->
+                            <p
+                                style="color: #6b7280; font-size: 15px; line-height: 1.6; margin: 0 0 32px; text-align: center;">
+                                You're almost there. Please confirm your email address to complete your registration and
+                                set up your profile.
+                            </p>
+
+                            <!-- CTA Button -->
+                            <table role="presentation" style="margin: 0 auto;">
+                                <tr>
+                                    <td align="center">
+                                        <a href="{{ .ConfirmationURL }}"
+                                            style="display: inline-block; background-color: #4A72FF; color: #ffffff; text-decoration: none; font-size: 16px; font-weight: 600; padding: 16px 48px; border-radius: 12px; box-shadow: 0 4px 12px rgba(74, 114, 255, 0.3);">
+                                            Confirm & Setup Profile
+                                        </a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Security Note -->
+                            <p
+                                style="color: #9ca3af; font-size: 13px; margin-top: 32px; line-height: 1.5; text-align: center;">
+                                If you didn't create a CitiSense account, you can safely ignore this email.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                        <td align="center"
+                            style="padding: 24px 40px; border-top: 1px solid #f3f4f6; text-align: center;">
+                            <p style="color: #9ca3af; font-size: 12px; margin: 0;">
+                                © 2026 CitiSense. Building better communities together.
+                            </p>
+                        </td>
+                    </tr>
+                </table>
+
+            </td>
+        </tr>
+    </table>
+</body>
+
+</html>

@@ -2,18 +2,19 @@ import 'package:citisense_core/citisense_core.dart';
 import 'package:citisense/widgets/citisense_button.dart';
 import 'package:citisense/widgets/citisense_text_field.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 import 'main_screen.dart';
 
-class SetupScreen extends StatefulWidget {
+class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
 
   @override
-  State<SetupScreen> createState() => _SetupScreenState();
+  ConsumerState<SetupScreen> createState() => _SetupScreenState();
 }
 
-class _SetupScreenState extends State<SetupScreen> {
+class _SetupScreenState extends ConsumerState<SetupScreen> {
   final _usernameController = TextEditingController();
   String _selectedAvatar = 'avatar_1.png';
   int? _citizenId;

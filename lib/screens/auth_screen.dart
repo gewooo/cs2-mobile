@@ -2,6 +2,8 @@ import 'package:citisense/widgets/citisense_button.dart';
 import 'package:citisense/widgets/citisense_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:citisense/providers/app_providers.dart';
 import 'dart:math' as math;
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -10,14 +12,14 @@ import 'setup_screen.dart';
 
 enum AuthMode { login, register, forgotPassword, otpVerification, resetPassword, success }
 
-class AuthScreen extends StatefulWidget {
+class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
 
   @override
-  State<AuthScreen> createState() => _AuthScreenState();
+  ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
-class _AuthScreenState extends State<AuthScreen> {
+class _AuthScreenState extends ConsumerState<AuthScreen> {
   // Logic State
   AuthMode _authMode = AuthMode.login;
   bool _isLoading = false;
@@ -40,9 +42,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   // --- Auth Handlers ---
   Future<void> _handleLogin() async {
-    // Bypassing backend for now: simulate login success on valid input
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 600));
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     if (email.isEmpty || password.isEmpty) {
@@ -52,18 +52,23 @@ class _AuthScreenState extends State<AuthScreen> {
       }
       return;
     }
-    // Simulate successful login
-    if (mounted) {
-      setState(() => _isLoading = false);
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MainScreen()));
+    try {
+      await ref.read(signInControllerProvider.notifier).signInWithEmail(email, password);
+      if (mounted) {
+        setState(() => _isLoading = false);
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const MainScreen()));
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Login failed: $e'), backgroundColor: Colors.red));
+      }
     }
   }
 
 
   Future<void> _handleRegister() async {
-    // Bypass backend: simulate register and navigate to Setup
     setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 700));
     final email = _emailController.text.trim();
     final password = _passwordController.text;
     if (email.isEmpty || password.isEmpty) {
@@ -73,10 +78,18 @@ class _AuthScreenState extends State<AuthScreen> {
       }
       return;
     }
-    if (mounted) {
-      setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Account created! Proceeding to setup.')));
-      Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SetupScreen()));
+    try {
+      await ref.read(signUpControllerProvider.notifier).signUpWithEmail(email, password);
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Account created! Proceeding to setup.')));
+        Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => const SetupScreen()));
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Sign up failed: $e'), backgroundColor: Colors.red));
+      }
     }
   }
 

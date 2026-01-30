@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:citisense/theme/app_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import 'package:citisense/providers/feedback_providers.dart';
+import 'package:citisense/models/feedback.dart' as model;
+import 'package:citisense/widgets/create_feedback_modal.dart';
+
 void main() {
-  runApp(const MyApp());
+  runApp(const ProviderScope(child: MyApp()));
 }
 
 class MyApp extends StatelessWidget {
@@ -228,10 +233,23 @@ class _LeftSidebarState extends State<LeftSidebar> {
           const SizedBox(height: 30),
 
           // Navigation Menu
-          _navItem(FontAwesomeIcons.squarePlus, "Create feedback", color: Colors.blue),
-          _navItem(FontAwesomeIcons.compass, "Explore"),
-          _navItem(FontAwesomeIcons.user, "Following"),
-          _navItem(FontAwesomeIcons.bookmark, "Saved"),
+          MouseRegion(
+            cursor: SystemMouseCursors.click,
+            child: GestureDetector(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => const CreateFeedbackModal(),
+                );
+              },
+              child: _navItem(Icons.add_box, "Create feedback", color: Colors.blue),
+            ),
+          ),
+          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.explore, "Explore", color: Colors.blue)),
+          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.person, "Following", color: Colors.blue)),
+          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.bookmark, "Saved", color: Colors.blue)),
+          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.report, "Reports", color: Colors.blue)),
+
 
           const SizedBox(height: 30),
 
@@ -319,286 +337,36 @@ class _LeftSidebarState extends State<LeftSidebar> {
 //           MIDDLE COLUMN (Feed Only)
 // ==========================================
 
-class MainFeed extends StatelessWidget {
+class MainFeed extends ConsumerWidget {
   const MainFeed({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // Removed Top Tabs ("Following/For you") as they are now in TopNavBar
+  Widget build(BuildContext context, WidgetRef ref) {
+    final feedbacksState = ref.watch(feedbacksFeedProvider);
+
     return ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
-      child: ListView(
-        padding: const EdgeInsets.all(0),
-        children: [
-          // Share your experience card
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withValues(alpha: 0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  )
-                ],
-              ),
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const CircleAvatar(
-                    backgroundColor: Colors.blueAccent,
-                    child: Icon(Icons.person, color: Colors.white),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF5F7F9),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            children: [
-                              Text("Share your experience with us", style: AppFonts.bodySmall()),
-                              const Spacer(),
-                              const FaIcon(FontAwesomeIcons.image, color: Colors.green, size: 18),
-                              const SizedBox(width: 8),
-                              const FaIcon(FontAwesomeIcons.locationDot, color: Colors.red, size: 18),
-                              const SizedBox(width: 8),
-                              const FaIcon(FontAwesomeIcons.comment, color: Colors.amber, size: 18),
-                              const SizedBox(width: 8),
-                              const FaIcon(FontAwesomeIcons.images, color: Colors.blue, size: 18),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                ],
-              ),
-            ),
-          ),
-
-          // The Posts
-          const PostWidget(),
-          PostWidgetNoImageWrapper(),
-        ],
-      ),
-    );
-  }
-}
-
-class PostWidget extends StatelessWidget {
-  const PostWidget({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              )
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header and Content with padding
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const CircleAvatar(backgroundColor: Colors.blueAccent, child: Icon(Icons.person, color: Colors.white)),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text("shytarsier #0816", style: AppFonts.bodyMedium()),
-                                  const SizedBox(width: 4),
-                                  Text("• Follow", style: AppFonts.bodyMedium(color: Colors.blue)),
-                                  const Spacer(),
-                                  const Icon(Icons.bookmark, color: Colors.blue, size: 20),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Row(
-                                children: [
-                                  Text("16h ago", style: AppFonts.caption()),
-                                  const SizedBox(width: 8),
-                                  _tag(Icons.emoji_objects, "Complaint", Colors.amber),
-                                  const SizedBox(width: 8),
-                                  _tag(Icons.medical_services, "Health", Colors.blue),
-                                  const SizedBox(width: 8),
-                                  _tag(Icons.location_on, "San Vicente", Colors.green),
-                                  const SizedBox(width: 8),
-                                  const Icon(Icons.verified, size: 14, color: Colors.blue),
-                                  Text(" Verified post", style: AppFonts.caption()),
-                                ],
-                              )
-                            ],
-                          ),
-                        )
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Content Text
-                    Text(
-                      "Nakakapundi na talaga yung health services dito sa amin. Jusko po, kanina pumunta ako sa health center kasi may ubo at lagna...",
-                      style: AppFonts.bodyMedium(),
-                    ),
-                  ],
-                ),
-              ),
-              
-              // Image (Full-width, no padding)
-              AspectRatio(
-                aspectRatio: 1.0,
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[300],
-                    image: const DecorationImage(
-                      image: NetworkImage("https://images.unsplash.com/photo-1577086663218-9646c311c62b?q=80&w=2831&auto=format&fit=crop"), 
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              ),
-
-              // Verification Section - Help us verify
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF00BB3E).withValues(alpha: 0.04),
-                  border: Border(
-                    left: BorderSide(color: const Color(0xFF00BB3E).withValues(alpha: 0.2), width: 4),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text("Help us verify this information", style: AppFonts.bodyMedium()),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF00BB3E).withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        "Confirm",
-                        style: AppFonts.bodySmall(color: const Color(0xFF00BB3E)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Verification Section - Feedback resolved
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF2A78FF).withValues(alpha: 0.04),
-                  border: Border(
-                    left: BorderSide(color: const Color(0xFF2A78FF).withValues(alpha: 0.2), width: 4),
-                  ),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text("This feedback is resolved.", style: AppFonts.bodyMedium()),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2A78FF).withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        "View details",
-                        style: AppFonts.bodySmall(color: const Color(0xFF2A78FF)),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 0),
-
-                    // Action Buttons
-                    Row(
-                      children: [
-                        const Icon(Icons.favorite, color: Colors.red, size: 22),
-                        const SizedBox(width: 8),
-                        Text("168", style: AppFonts.bodyMedium()),
-                        
-                        const Spacer(),
-                        
-                        const Icon(Icons.chat_bubble_outline, color: Colors.grey, size: 20),
-                        const SizedBox(width: 8),
-                        Text("16", style: AppFonts.bodyMedium()),
-                        
-                        const Spacer(),
-                        
-                        const Icon(Icons.share, color: Colors.grey, size: 20),
-                        const SizedBox(width: 8),
-                        Text("32", style: AppFonts.bodyMedium()),
-                      ],
-                    )
-                  ],
-                ),
-              )
-            ],
-          ),
+      child: feedbacksState.when(
+        data: (feedbacks) => ListView.builder(
+          padding: const EdgeInsets.all(0),
+          itemCount: feedbacks.length + 1,
+          itemBuilder: (context, index) {
+            if (index == 0) {
+              return const ShareExperienceCard();
+            }
+            final feedback = feedbacks[index - 1];
+            return FeedbackCard(feedback: feedback);
+          },
         ),
+        loading: () => const Center(child: Padding(padding: EdgeInsets.all(20), child: CircularProgressIndicator())),
+        error: (err, stack) => Center(child: Padding(padding: EdgeInsets.all(20), child: Text('Error: $err'))),
       ),
-    );
-  }
-
-  static Widget _tag(IconData icon, String text, Color color) {
-    return Row(
-      children: [
-        Icon(icon, size: 10, color: color),
-        const SizedBox(width: 2),
-        Text(text, style: AppFonts.caption()),
-      ],
     );
   }
 }
 
-// ==========================================
-//    POST WIDGET (No Image - Caption Only)
-// ==========================================
-
-class PostWidgetNoImage extends StatelessWidget {
-  const PostWidgetNoImage({super.key});
+class ShareExperienceCard extends StatelessWidget {
+  const ShareExperienceCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -617,87 +385,166 @@ class PostWidgetNoImage extends StatelessWidget {
           ],
         ),
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Header
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const CircleAvatar(
-                  backgroundColor: Colors.blueAccent,
-                  child: Icon(Icons.person, color: Colors.white),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Text("boldwalker #1234", style: AppFonts.bodyMedium()),
-                          const SizedBox(width: 4),
-                          Text("• Follow", style: AppFonts.bodyMedium(color: Colors.blue)),
-                          const Spacer(),
-                          const Icon(Icons.bookmark, color: Colors.blue, size: 20),
-                        ],
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Text("8h ago", style: AppFonts.caption()),
-                          const SizedBox(width: 8),
-                          _tag(Icons.emoji_objects, "Suggestion", Colors.amber),
-                          const SizedBox(width: 8),
-                          _tag(Icons.public, "Public", Colors.green),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.verified, size: 14, color: Colors.blue),
-                          Text(" Verified post", style: AppFonts.caption()),
-                        ],
-                      )
-                    ],
+            const CircleAvatar(
+              backgroundColor: Colors.blueAccent,
+              child: Icon(Icons.person, color: Colors.white),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) => const CreateFeedbackModal(),
+                    );
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF5F7F9),
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Text("Share your experience with us", style: AppFonts.bodySmall()),
                   ),
-                )
-              ],
+                ),
+              ),
             ),
-
-            const SizedBox(height: 12),
-
-            // Content Text Only (No Image)
-            Text(
-              "Great news! Our city just launched a new community program for youth education. This is a wonderful opportunity for our young people to develop new skills and connect with mentors. I encourage everyone to spread the word!",
-              style: AppFonts.bodyMedium(),
-            ),
-
-            const SizedBox(height: 15),
+            const SizedBox(width: 16),
+            _actionIcon(Icons.image, "Photo", Colors.green, context),
+            const SizedBox(width: 12),
+            _actionIcon(Icons.location_on, "Location", Colors.red, context),
+            const SizedBox(width: 12),
+            _actionIcon(FontAwesomeIcons.bullhorn, "Complaint Type", Colors.amber, context),
+            const SizedBox(width: 12),
+            _actionIcon(Icons.grid_view_rounded, "Service Category", Colors.blue, context),
           ],
         ),
       ),
     );
   }
 
-  static Widget _tag(IconData icon, String text, Color color) {
-    return Row(
-      children: [
-        Icon(icon, size: 10, color: color),
-        const SizedBox(width: 2),
-        Text(text, style: AppFonts.caption()),
-      ],
+  Widget _actionIcon(IconData icon, String tooltip, Color color, BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+           onTap: () {
+            showDialog(
+                context: context,
+                builder: (context) => const CreateFeedbackModal(),
+              );
+           },
+           child: Icon(icon, color: color, size: 20),
+        ),
+      ),
     );
   }
 }
 
-// ==========================================
-// POST WIDGET (No Image - With Verification)
-// ==========================================
 
-class PostWidgetNoImageWrapper extends StatelessWidget {
-  const PostWidgetNoImageWrapper({super.key});
+class FeedbackCard extends StatefulWidget {
+  final model.Feedback feedback;
+
+  const FeedbackCard({super.key, required this.feedback});
+
+  @override
+  State<FeedbackCard> createState() => _FeedbackCardState();
+}
+
+class _FeedbackCardState extends State<FeedbackCard> {
+  late bool isLiked;
+  late int likesCount;
+  bool isSaved = false;
+  bool isFollowing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    isLiked = false;
+    likesCount = widget.feedback.likesCount;
+  }
+
+  void _toggleLike() {
+    setState(() {
+      isLiked = !isLiked;
+      if (isLiked) {
+        likesCount++;
+      } else {
+        likesCount--;
+      }
+    });
+  }
+
+  void _toggleFollow() {
+    setState(() {
+      isFollowing = !isFollowing;
+    });
+  }
+
+  void _toggleSave() {
+    setState(() {
+      isSaved = !isSaved;
+    });
+  }
+
+  String _formatTime(DateTime time) {
+    final now = DateTime.now();
+    final difference = now.difference(time);
+    if (difference.inDays > 0) return '${difference.inDays}d ago';
+    if (difference.inHours > 0) return '${difference.inHours}h ago';
+    if (difference.inMinutes > 0) return '${difference.inMinutes}m ago';
+    return 'Just now';
+  }
+
+  String _getComplaintType(model.ComplaintType type) {
+     switch (type) {
+      case model.ComplaintType.complaint: return 'Complaint';
+      case model.ComplaintType.suggestion: return 'Suggestion';
+      case model.ComplaintType.compliment: return 'Compliment';
+    }
+  }
+
+  Widget _tag(IconData icon, String text, Color color) {
+    return Row(
+      children: [
+        Icon(icon, size: 12, color: color),
+        const SizedBox(width: 4),
+        Text(text, style: AppFonts.caption()),
+      ],
+    );
+  }
+
+  String _formatLocationName(String? name) {
+    if (name == null) return 'Unknown';
+    // If name matches "My location (Place)", extract "Place"
+    if (name.toLowerCase().startsWith('my location') && name.contains('(') && name.contains(')')) {
+      final startIndex = name.indexOf('(') + 1;
+      final endIndex = name.indexOf(')');
+      if (endIndex > startIndex) {
+        return name.substring(startIndex, endIndex);
+      }
+    }
+    return name;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final user = widget.feedback.user;
+    final username = user?.username ?? 'Citizen';
+    // Format CitiID to be #0001
+    String citiId = user?.citiId ?? '';
+    if (citiId.toUpperCase().startsWith("CITI")) {
+      citiId = "#${citiId.substring(4)}";
+    }
+
     return Padding(
-      padding: const EdgeInsets.all(16.0),
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -713,7 +560,6 @@ class PostWidgetNoImageWrapper extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Main content with padding
             Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -732,145 +578,243 @@ class PostWidgetNoImageWrapper extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            // Username + CitiID + Follow + Bookmark
                             Row(
                               children: [
-                                Text("boldwalker #1234", style: AppFonts.bodyMedium()),
-                                const SizedBox(width: 4),
-                                Text("• Follow", style: AppFonts.bodyMedium(color: Colors.blue)),
+                                Text(username, style: AppFonts.bodyMedium()),
+                                const SizedBox(width: 6),
+                                Text(citiId, style: AppFonts.bodyMedium(color: Colors.grey)),
+                                const SizedBox(width: 8),
+                                Text("•", style: AppFonts.caption(color: Colors.grey)),
+                                const SizedBox(width: 8),
+                                GestureDetector(
+                                  onTap: _toggleFollow,
+                                  child: Text(
+                                    isFollowing ? "Unfollow" : "Follow",
+                                    style: AppFonts.bodyMedium(
+                                      color: isFollowing ? Colors.grey : Colors.blue
+                                    )
+                                  ),
+                                ),
                                 const Spacer(),
-                                const Icon(Icons.bookmark, color: Colors.blue, size: 20),
+                                Tooltip(
+                                  message: isSaved ? "Unsave" : "Save",
+                                  child: GestureDetector(
+                                    onTap: _toggleSave,
+                                    child: MouseRegion(
+                                      cursor: SystemMouseCursors.click,
+                                      child: Icon(
+                                        isSaved ? Icons.bookmark : Icons.bookmark_border, 
+                                        color: Colors.blue, 
+                                        size: 22
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
-                            const SizedBox(height: 2),
-                            Row(
-                              children: [
-                                Text("8h ago", style: AppFonts.caption()),
-                                const SizedBox(width: 8),
-                                _tag(Icons.emoji_objects, "Suggestion", Colors.amber),
-                                const SizedBox(width: 8),
-                                _tag(Icons.public, "Public", Colors.green),
-                                const SizedBox(width: 8),
-                                const Icon(Icons.verified, size: 14, color: Colors.blue),
-                                Text(" Verified post", style: AppFonts.caption()),
-                              ],
+                            const SizedBox(height: 6),
+                            // Metadata Row
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: Row(
+                                children: [
+                                  Text(_formatTime(widget.feedback.createdAt), style: AppFonts.caption()),
+                                  const SizedBox(width: 8),
+                                  Text("•", style: AppFonts.caption()),
+                                  const SizedBox(width: 8),
+                                  // 1. Complaint Type (Red)
+                                  _tag(
+                                    FontAwesomeIcons.bullhorn, 
+                                    _getComplaintType(widget.feedback.complaintType), 
+                                    Colors.amber
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text("•", style: AppFonts.caption()),
+                                  const SizedBox(width: 8),
+                                  // 2. Service Category (Blue)
+                                  _tag(
+                                    Icons.grid_view_rounded, 
+                                    widget.feedback.serviceCategory?.name ?? 'General', 
+                                    Colors.blue
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text("•", style: AppFonts.caption()),
+                                  const SizedBox(width: 8),
+                                  // 3. Location (Orange) -> Changed to Red to match other location icons
+                                  _tag(
+                                    Icons.location_on, 
+                                    _formatLocationName(widget.feedback.location?.name), 
+                                    Colors.red
+                                  ),
+                                  // 4. Verified (Blue)
+                                  if (widget.feedback.isVerified) ...[
+                                    const SizedBox(width: 8),
+                                    Text("•", style: AppFonts.caption()),
+                                    const SizedBox(width: 8),
+                                    _tag(
+                                      Icons.verified, 
+                                      "Verified", 
+                                      Colors.blue
+                                    ),
+                                  ]
+                                ],
+                              ),
                             )
                           ],
                         ),
                       )
                     ],
                   ),
-
                   const SizedBox(height: 12),
-
-                  // Content Text Only (No Image)
-                  Text(
-                    "Great news! Our city just launched a new community program for youth education. This is a wonderful opportunity for our young people to develop new skills and connect with mentors. I encourage everyone to spread the word!",
-                    style: AppFonts.bodyMedium(),
-                  ),
-
+                  // Content Text
+                  Text(widget.feedback.caption, style: AppFonts.bodyMedium()),
                   const SizedBox(height: 15),
                 ],
               ),
             ),
+             // Verification/Status Footer Section
+             _buildStatusFooter(),
 
-            // Verification Section - Help us verify
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: const Color(0xFF00BB3E).withValues(alpha: 0.04),
-                border: Border(
-                  left: BorderSide(color: const Color(0xFF00BB3E).withValues(alpha: 0.2), width: 4),
+             // Stats
+             Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  children: [
+                    Tooltip(
+                      message: isLiked ? "Unlike" : "Like",
+                      child: GestureDetector(
+                        onTap: _toggleLike,
+                        child: MouseRegion(
+                          cursor: SystemMouseCursors.click,
+                          child: Icon(
+                            isLiked ? Icons.favorite : Icons.favorite_border, 
+                            color: isLiked ? Colors.red : Colors.grey, 
+                            size: 22
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(likesCount.toString(), style: AppFonts.bodyMedium()),
+                    const Spacer(),
+                    
+                    Tooltip(
+                      message: "Comment",
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: const Icon(Icons.chat_bubble_outline, color: Colors.grey, size: 20),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(widget.feedback.discussionsCount.toString(), style: AppFonts.bodyMedium()),
+                    const Spacer(),
+
+                    Tooltip(
+                      message: "Share",
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: const Icon(Icons.share, color: Colors.grey, size: 20),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(widget.feedback.sharesCount.toString(), style: AppFonts.bodyMedium()),
+                  ],
                 ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("Help us verify this information", style: AppFonts.bodyMedium()),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF00BB3E).withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      "Confirm",
-                      style: AppFonts.bodySmall(color: const Color(0xFF00BB3E)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Verification Section - Feedback resolved
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: const Color(0xFF2A78FF).withValues(alpha: 0.04),
-                border: Border(
-                  left: BorderSide(color: const Color(0xFF2A78FF).withValues(alpha: 0.2), width: 4),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("This feedback is resolved.", style: AppFonts.bodyMedium()),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF2A78FF).withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      "View details",
-                      style: AppFonts.bodySmall(color: const Color(0xFF2A78FF)),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Action Buttons
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  const Icon(Icons.favorite, color: Colors.red, size: 22),
-                  const SizedBox(width: 8),
-                  Text("245", style: AppFonts.bodyMedium()),
-                  
-                  const Spacer(),
-                  
-                  const Icon(Icons.chat_bubble_outline, color: Colors.grey, size: 20),
-                  const SizedBox(width: 8),
-                  Text("32", style: AppFonts.bodyMedium()),
-                  
-                  const Spacer(),
-                  
-                  const Icon(Icons.share, color: Colors.grey, size: 20),
-                  const SizedBox(width: 8),
-                  Text("89", style: AppFonts.bodyMedium()),
-                ],
-              ),
-            )
+             )
           ],
         ),
       ),
     );
   }
 
-  static Widget _tag(IconData icon, String text, Color color) {
-    return Row(
-      children: [
-        Icon(icon, size: 10, color: color),
-        const SizedBox(width: 2),
-        Text(text, style: AppFonts.caption()),
-      ],
-    );
+  Widget _buildStatusFooter() {
+    // 1. Help Us Verify (Unverified AND Not Resolved AND Not Rejected)
+    if (!widget.feedback.isVerified && 
+        widget.feedback.status != model.FeedbackStatus.resolved && 
+        widget.feedback.status != model.FeedbackStatus.rejected) {
+       return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFF00BB3E).withValues(alpha: 0.04),
+          border: Border(
+            left: BorderSide(color: const Color(0xFF00BB3E).withValues(alpha: 0.2), width: 4),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text("Help us verify this information", style: AppFonts.bodyMedium()),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF00BB3E).withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(
+                "Confirm",
+                style: AppFonts.bodySmall(color: const Color(0xFF00BB3E)),
+              ),
+            ),
+          ],
+        ),
+      );
+    } 
+    
+    // 2. Verified Status Banners
+    if (widget.feedback.isVerified) {
+      String text = "";
+      Color color = Colors.grey;
+      
+      switch (widget.feedback.status) {
+        case model.FeedbackStatus.inProgress:
+          text = "This feedback is being processed.";
+          color = Colors.green;
+          break;
+        case model.FeedbackStatus.onHold:
+          text = "This feedback is on hold.";
+          color = Colors.orange;
+          break;
+        case model.FeedbackStatus.resolved:
+          text = "This feedback is resolved.";
+          color = Colors.blue; 
+          break;
+        default:
+          return const SizedBox.shrink(); // Hide if Pending/Rejected
+      }
+
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.04),
+          border: Border(
+            left: BorderSide(color: color.withValues(alpha: 0.2), width: 4),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween, // Ensure button is right-aligned
+          children: [
+            Expanded(child: Text(text, style: AppFonts.bodyMedium())),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text("View details", style: AppFonts.bodySmall(color: color)),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }
 
+// ==========================================
 // ==========================================
 //           RIGHT SIDEBAR (Widgets Only)
 // ==========================================

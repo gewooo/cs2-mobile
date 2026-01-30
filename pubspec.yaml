@@ -16,6 +16,11 @@ dependencies:
   font_awesome_flutter: ^10.12.0
   flutter_svg: ^2.2.3
   supabase_flutter: ^2.5.0
+  freezed_annotation: ^2.4.0
+  json_annotation: ^4.8.0
+  flutter_riverpod: ^2.4.0
+  riverpod_annotation: ^2.1.0
+  go_router: ^13.0.0
   
   citisense_core:
     path: packages/citisense_core
@@ -27,6 +32,10 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
+  freezed: ^2.4.0
+  build_runner: ^2.4.0
+  json_serializable: ^6.7.0
+  riverpod_generator: ^2.3.0
 
 flutter:
   uses-material-design: true

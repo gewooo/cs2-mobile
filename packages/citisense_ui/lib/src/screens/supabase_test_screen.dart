@@ -10,10 +10,10 @@ class SupabaseTestScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     bool isConnected = false;
     try {
-      // Check if client is initialized
-      // Accessing client throws error if not initialized
-      final client = SupabaseService.client; 
-      isConnected = client != null; 
+      // Check if client is initialized (access will throw if not)
+      SupabaseService.client;
+      // If access succeeds, we consider it connected
+      isConnected = true; 
     } catch (e) {
       isConnected = false;
     }

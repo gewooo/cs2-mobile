@@ -239,7 +239,7 @@ class _LeftSidebarState extends State<LeftSidebar> {
               onTap: () {
                 showDialog(
                   context: context,
-                  builder: (context) => const CreateFeedbackModal(),
+                  builder: (context) => const CreateFeedbackModal(initialView: FeedbackModalView.main),
                 );
               },
               child: _navItem(Icons.add_box, "Create feedback", color: Colors.blue),
@@ -271,22 +271,22 @@ class _LeftSidebarState extends State<LeftSidebar> {
           // Collapsible Menu
           GestureDetector(
             onTap: () => setState(() => _complaintsOpen = !_complaintsOpen),
-            child: _navItem(FontAwesomeIcons.triangleExclamation, "Complaints", color: Colors.red, isExpanded: true, isOpen: _complaintsOpen),
+            child: _navItem(Icons.warning, "Complaints", color: Colors.blue, isExpanded: true, isOpen: _complaintsOpen),
           ),
           if (_complaintsOpen)
             Padding(
               padding: const EdgeInsets.only(left: 40, bottom: 10),
               child: Column(
                 children: [
-                  _subNavItem(FontAwesomeIcons.circleCheck, "Resolved", Colors.blue),
-                  _subNavItem(FontAwesomeIcons.screwdriverWrench, "In Progress", Colors.green, isActive: true),
-                  _subNavItem(FontAwesomeIcons.pause, "On hold", Colors.grey),
+                  _subNavItem(Icons.check_circle, "Resolved", Colors.blue),
+                  _subNavItem(Icons.construction, "In Progress", Colors.blue, isActive: true),
+                  _subNavItem(Icons.pause, "On hold", Colors.blue),
                 ],
               ),
             ),
 
-          _navItem(FontAwesomeIcons.lightbulb, "Suggestions", color: Colors.amber),
-          _navItem(FontAwesomeIcons.thumbsUp, "Compliments", color: Colors.blue),
+          _navItem(Icons.lightbulb, "Suggestions", color: Colors.blue),
+          _navItem(Icons.thumb_up, "Compliments", color: Colors.blue),
         ],
       ),
     );
@@ -400,7 +400,7 @@ class ShareExperienceCard extends StatelessWidget {
                   onTap: () {
                     showDialog(
                       context: context,
-                      builder: (context) => const CreateFeedbackModal(),
+                      builder: (context) => const CreateFeedbackModal(initialView: FeedbackModalView.main),
                     );
                   },
                   child: Container(
@@ -415,20 +415,50 @@ class ShareExperienceCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 16),
-            _actionIcon(Icons.image, "Photo", Colors.green, context),
+            _actionIcon(
+              Icons.image, 
+              "Photo", 
+              Colors.green, 
+              context, 
+              autoPickPhoto: true
+            ),
             const SizedBox(width: 12),
-            _actionIcon(Icons.location_on, "Location", Colors.red, context),
+            _actionIcon(
+              Icons.location_on, 
+              "Location", 
+              Colors.red, 
+              context, 
+              initialView: FeedbackModalView.location
+            ),
             const SizedBox(width: 12),
-            _actionIcon(FontAwesomeIcons.bullhorn, "Complaint Type", Colors.amber, context),
+            _actionIcon(
+              FontAwesomeIcons.bullhorn, 
+              "Complaint Type", 
+              Colors.amber, 
+              context, 
+              initialView: FeedbackModalView.feedbackType
+            ),
             const SizedBox(width: 12),
-            _actionIcon(Icons.grid_view_rounded, "Service Category", Colors.blue, context),
+            _actionIcon(
+              Icons.grid_view_rounded, 
+              "Service Category", 
+              Colors.blue, 
+              context, 
+              initialView: FeedbackModalView.serviceCategory
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _actionIcon(IconData icon, String tooltip, Color color, BuildContext context) {
+  Widget _actionIcon(
+    IconData icon, 
+    String tooltip, 
+    Color color, 
+    BuildContext context, 
+    {FeedbackModalView? initialView, bool autoPickPhoto = false}
+  ) {
     return Tooltip(
       message: tooltip,
       child: MouseRegion(
@@ -437,7 +467,7 @@ class ShareExperienceCard extends StatelessWidget {
            onTap: () {
             showDialog(
                 context: context,
-                builder: (context) => const CreateFeedbackModal(),
+                builder: (context) => CreateFeedbackModal(initialView: initialView ?? FeedbackModalView.main, autoPickPhoto: autoPickPhoto),
               );
            },
            child: Icon(icon, color: color, size: 20),

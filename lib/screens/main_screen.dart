@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:citisense/theme/app_theme.dart';
 import 'package:citisense/theme/app_colors.dart';
 import 'package:citisense/providers/theme_provider.dart';
+import 'package:citisense/widgets/date_range_picker_modal.dart';
 
 // Home widgets
 import 'package:citisense/widgets/home/top_navigation_bar.dart';
@@ -51,6 +52,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   MainView _currentView = MainView.home;
   FeedTab _currentFeedTab = FeedTab.forYou;
   InsightsFilter _currentInsightsFilter = InsightsFilter.last24Hours;
+  DateTimeRange? _selectedDateRange;
 
   void _setView(MainView view) {
     setState(() => _currentView = view);
@@ -61,7 +63,26 @@ class _MainScreenState extends ConsumerState<MainScreen> {
   }
 
   void _setInsightsFilter(InsightsFilter filter) {
+    if (filter == InsightsFilter.selectRange) {
+      _showDateRangePicker();
+    }
     setState(() => _currentInsightsFilter = filter);
+  }
+
+  Future<void> _showDateRangePicker() async {
+    final now = DateTime.now();
+    final picked = await showCustomDateRangePicker(
+      context: context,
+      firstDate: DateTime(now.year - 10),
+      lastDate: now,
+      initialRange: _selectedDateRange,
+    );
+    if (picked != null) {
+      setState(() {
+        _selectedDateRange = picked;
+        _currentInsightsFilter = InsightsFilter.selectRange;
+      });
+    }
   }
 
   @override
@@ -113,7 +134,10 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                   ],
                 )
               : _currentView == MainView.communityInsights
-                ? const CommunityInsightsView()
+                ? CommunityInsightsView(
+                    currentFilter: _currentInsightsFilter,
+                    selectedDateRange: _selectedDateRange,
+                  )
                 : const NotificationsView(),
           ),
         ],

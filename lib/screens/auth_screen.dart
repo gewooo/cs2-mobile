@@ -334,7 +334,19 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
                Row(children: [
-                 Checkbox(value: _rememberMe, onChanged: (v) => setState(() => _rememberMe = v ?? false)),
+                 SizedBox(
+                   width: 24 * uiScale,
+                   height: 24 * uiScale,
+                   child: Transform.scale(
+                     scale: 0.8,
+                     child: Checkbox(
+                       value: _rememberMe, 
+                       onChanged: (v) => setState(() => _rememberMe = v ?? false),
+                       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                     ),
+                   ),
+                 ),
+                 const SizedBox(width: 4),
                  Text('Remember Me', style: GoogleFonts.nunito(fontSize: 12 * uiScale, color: Colors.grey.shade600))
                ]),
                TextButton(

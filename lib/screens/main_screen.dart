@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:citisense/theme/app_fonts.dart';
+import 'package:citisense/theme/app_theme.dart';
+import 'package:citisense/theme/app_colors.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'package:citisense/providers/feedback_providers.dart';
+import 'package:citisense/providers/theme_provider.dart';
 import 'package:citisense/models/feedback.dart' as model;
 import 'package:citisense/widgets/create_feedback_modal.dart';
 
@@ -11,69 +14,119 @@ void main() {
   runApp(const ProviderScope(child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeModeProvider);
     return MaterialApp(
       title: 'CitiSense',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        scaffoldBackgroundColor: const Color(0xFFF0F2F5),
-        useMaterial3: true,
-      ),
+      theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
+      themeMode: themeMode,
+      themeAnimationDuration: const Duration(milliseconds: 300),
+      themeAnimationCurve: Curves.easeInOut,
       home: const MainScreen(),
     );
   }
 }
 
-class MainScreen extends StatelessWidget {
+enum MainView { home, communityInsights, notifications }
+
+class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});
 
   @override
+  ConsumerState<MainScreen> createState() => _MainScreenState();
+}
+
+class _MainScreenState extends ConsumerState<MainScreen> {
+  MainView _currentView = MainView.home;
+
+  void _setView(MainView view) {
+    setState(() => _currentView = view);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final colors = ref.watch(appColorsProvider);
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFA),
+      backgroundColor: colors.background,
       body: Column(
         children: [
           // ==========================================
           //        FIXED TOP NAVIGATION BAR
           // ==========================================
-          const TopNavigationBar(),
+          TopNavigationBar(
+            currentView: _currentView,
+            onViewChanged: _setView,
+          ),
           
-          const Divider(height: 1, color: Color(0xFFEEEEEE)),
+          Divider(height: 1, color: colors.divider),
 
           // ==========================================
           //            MAIN BODY CONTENT
           // ==========================================
           Expanded(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // --- LEFT COLUMN (Menu Only) ---
-                const Expanded(
-                  flex: 25, 
-                  child: LeftSidebar(),
-                ),
+            child: _currentView == MainView.home
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // --- LEFT COLUMN (Menu Only) ---
+                    const Expanded(
+                      flex: 25, 
+                      child: LeftSidebar(),
+                    ),
 
-                // --- MIDDLE COLUMN (Scrollable Feed) ---
-                Expanded(
-                  flex: 45,
-                  child: const MainFeed(),
-                ),
+                    // --- MIDDLE COLUMN (Scrollable Feed) ---
+                    Expanded(
+                      flex: 45,
+                      child: const MainFeed(),
+                    ),
 
-                // --- RIGHT COLUMN (Widgets Only) ---
-                const Expanded(
-                  flex: 30,
-                  child: RightSidebar(),
-                ),
-              ],
-            ),
+                    // --- RIGHT COLUMN (Widgets Only) ---
+                    const Expanded(
+                      flex: 30,
+                      child: RightSidebar(),
+                    ),
+                  ],
+                )
+              : _currentView == MainView.communityInsights
+                ? const CommunityInsightsView()
+                : const NotificationsView(),
           ),
         ],
       ),
+    );
+  }
+}
+
+// Placeholder for Community Insights view
+class CommunityInsightsView extends StatelessWidget {
+  const CommunityInsightsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textColor = theme.brightness == Brightness.dark ? Colors.white : Colors.black;
+    return Center(
+      child: Text("Community Insights", style: AppFonts.heading2(color: textColor)),
+    );
+  }
+}
+
+// Placeholder for Notifications view
+class NotificationsView extends StatelessWidget {
+  const NotificationsView({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final textColor = theme.brightness == Brightness.dark ? Colors.white : Colors.black;
+    return Center(
+      child: Text("Notifications", style: AppFonts.heading2(color: textColor)),
     );
   }
 }
@@ -82,18 +135,47 @@ class MainScreen extends StatelessWidget {
 //          TOP NAVIGATION BAR
 // ==========================================
 
-class TopNavigationBar extends StatelessWidget {
-  const TopNavigationBar({super.key});
+class TopNavigationBar extends ConsumerWidget {
+  final MainView currentView;
+  final ValueChanged<MainView> onViewChanged;
+
+  const TopNavigationBar({super.key, required this.currentView, required this.onViewChanged});
+
+  void _showSearchPanel(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.transparent,
+      builder: (ctx) => const _SearchPanel(),
+    );
+  }
+
+  void _showNotificationsPanel(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.transparent,
+      builder: (ctx) => const _NotificationsPanel(),
+    );
+  }
+
+  void _showProfilePanel(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.transparent,
+      builder: (ctx) => const _ProfilePanel(),
+    );
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(appColorsProvider);
+    
     return Container(
-      height: 70, // Fixed height for navbar
-      color: const Color(0xFFFFFFFF),
+      height: 70,
+      color: colors.surface,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
         children: [
-          // LEFT PART: Logo + Search
+          // LEFT PART: Logo + Search Button
           Expanded(
             flex: 25,
             child: Row(
@@ -104,34 +186,33 @@ class TopNavigationBar extends StatelessWidget {
                     color: Colors.blue,
                     shape: BoxShape.circle,
                   ),
-                  child: const FaIcon(FontAwesomeIcons.comment, color: Colors.white, size: 18),
+                  child: const FaIcon(FontAwesomeIcons.solidComment, color: Colors.white, size: 18),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: SizedBox(
-                    height: 48,
-                    child: TextField(
-                      decoration: InputDecoration(
-                        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                        hintText: 'shytarsier',
-                        hintStyle: TextStyle(color: Colors.grey[600], fontSize: 14),
-                        prefixIcon: SizedBox(
-                          width: 36,
-                          child: Center(
-                            child: const FaIcon(FontAwesomeIcons.magnifyingGlass, size: 16, color: Colors.grey),
-                          ),
-                        ),
-                        fillColor: const Color(0xFFEFF3F8),
-                        filled: true,
-                        border: OutlineInputBorder(
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => _showSearchPanel(context),
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: colors.inputBackground,
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide.none,
+                        ),
+                        child: Row(
+                          children: [
+                            FaIcon(FontAwesomeIcons.magnifyingGlass, size: 16, color: colors.iconSecondary),
+                            const SizedBox(width: 12),
+                            Text('shytarsier', style: TextStyle(color: colors.textTertiary, fontSize: 14)),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 20), // Spacing buffer
+                const SizedBox(width: 20),
               ],
             ),
           ),
@@ -142,32 +223,65 @@ class TopNavigationBar extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _topTab("Following", false),
+                _topTab(colors, "Following", false),
                 const SizedBox(width: 20),
-                _topTab("For you", true),
+                _topTab(colors, "For you", true),
                 const SizedBox(width: 20),
-                _topTab("Nearby", false),
+                _topTab(colors, "Nearby", false),
               ],
             ),
           ),
 
-          // RIGHT PART: Icons (Home, Grid, Notif, Profile)
+          // RIGHT PART: Icons (Home, Community Insights, Notifications, Profile)
           Expanded(
             flex: 30,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                const FaIcon(FontAwesomeIcons.house, color: Colors.blue, size: 18),
+                Tooltip(
+                  message: "Home",
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => onViewChanged(MainView.home),
+                      child: Icon(Icons.home, color: currentView == MainView.home ? colors.primary : colors.iconSecondary, size: 22),
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 24),
-                const FaIcon(FontAwesomeIcons.grip, color: Colors.grey, size: 18),
+                Tooltip(
+                  message: "Community Insights",
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => onViewChanged(MainView.communityInsights),
+                      child: Icon(Icons.insights, color: currentView == MainView.communityInsights ? colors.primary : colors.iconSecondary, size: 22),
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 24),
-                const FaIcon(FontAwesomeIcons.bell, color: Colors.grey, size: 18),
+                Tooltip(
+                  message: "Notifications",
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => _showNotificationsPanel(context),
+                      child: Icon(Icons.notifications, color: currentView == MainView.notifications ? colors.primary : colors.iconSecondary, size: 22),
+                    ),
+                  ),
+                ),
                 const SizedBox(width: 24),
-                const CircleAvatar(
-                  radius: 16,
-                  backgroundColor: Colors.blueAccent,
-                  child: Icon(Icons.person, size: 20, color: Colors.white),
-                )
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () => _showProfilePanel(context),
+                    child: CircleAvatar(
+                      radius: 16,
+                      backgroundColor: colors.accent,
+                      child: const Icon(Icons.person, size: 20, color: Colors.white),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -176,16 +290,475 @@ class TopNavigationBar extends StatelessWidget {
     );
   }
 
-  static Widget _topTab(String text, bool isActive) {
+  Widget _topTab(AppColorScheme colors, String text, bool isActive) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: isActive ? BoxDecoration(
-        color: const Color(0xFFEAF6FF),
+        color: colors.primaryLight,
         borderRadius: BorderRadius.circular(20)
       ) : null,
       child: Text(
         text,
-        style: isActive ? AppFonts.bodyMedium(color: Colors.blue) : AppFonts.bodyMedium(color: Colors.grey),
+        style: isActive ? AppFonts.bodyMedium(color: colors.primary) : AppFonts.bodyMedium(color: colors.textTertiary),
+      ),
+    );
+  }
+}
+
+// ==========================================
+//           SEARCH PANEL
+// ==========================================
+class _SearchPanel extends ConsumerStatefulWidget {
+  const _SearchPanel();
+
+  @override
+  ConsumerState<_SearchPanel> createState() => _SearchPanelState();
+}
+
+class _SearchPanelState extends ConsumerState<_SearchPanel> {
+  List<String> _recentSearches = [
+    "bastos na employee sa city hall",
+    "sirang daan anonas",
+    "basura san vicente",
+    "traffic sa 168",
+    "walang health facility",
+  ];
+
+  void _clearSearches() {
+    setState(() => _recentSearches = []);
+  }
+
+  void _removeSearch(String s) {
+    setState(() => _recentSearches.remove(s));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ref.watch(appColorsProvider);
+    
+    return Align(
+      alignment: Alignment.topLeft,
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          width: 380,
+          decoration: BoxDecoration(
+            color: colors.card,
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(16),
+              bottomRight: Radius.circular(16),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.panelShadow,
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header with back + search
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Icon(Icons.chevron_left, color: colors.iconSecondary, size: 24),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Container(
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: colors.inputBackground,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.search, size: 18, color: colors.iconSecondary),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: TextField(
+                                autofocus: true,
+                                decoration: InputDecoration(
+                                  hintText: 'shytarsier',
+                                  hintStyle: TextStyle(color: colors.textHint, fontSize: 14),
+                                  border: InputBorder.none,
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                                style: TextStyle(fontSize: 14, color: colors.textPrimary),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Recent searches
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text("Recent", style: AppFonts.heading3(color: colors.textPrimary)),
+                    GestureDetector(
+                      onTap: _clearSearches,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: Text("Clear", style: AppFonts.bodySmall(color: colors.primary)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ..._recentSearches.map((s) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Row(
+                  children: [
+                    Icon(Icons.history, size: 18, color: colors.iconSecondary),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(s, style: AppFonts.bodyMedium(color: colors.textPrimary))),
+                    GestureDetector(
+                      onTap: () => _removeSearch(s),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: Icon(Icons.close, size: 16, color: colors.iconSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+              )),
+
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ==========================================
+//           NOTIFICATIONS PANEL
+// ==========================================
+class _NotificationsPanel extends ConsumerStatefulWidget {
+  const _NotificationsPanel();
+
+  @override
+  ConsumerState<_NotificationsPanel> createState() => _NotificationsPanelState();
+}
+
+class _NotificationsPanelState extends ConsumerState<_NotificationsPanel> {
+  String _selectedTab = "All";
+  final List<String> _tabs = ["All", "Replies", "Comments", "Likes", "Reposts", "Follows"];
+  
+  // Collapsed state for each section
+  final Map<String, bool> _collapsedSections = {
+    "Today": false,
+    "Yesterday": false,
+    "Last 7 days": false,
+    "Last 31 days": false,
+    "November 2025": false,
+  };
+
+  // All notifications with their type
+  final List<_NotifItemData> _allNotifications = [
+    _NotifItemData(name: "shytarsier", action: "replied on your comment", color: Colors.pink, type: "Replies", time: "Today"),
+    _NotifItemData(name: "bravetamaraw", action: "commented on your post", color: Colors.brown, type: "Comments", time: "Yesterday"),
+    _NotifItemData(name: "timidshark", action: "likes on your post", color: Colors.teal, type: "Likes", time: "Last 7 days"),
+    _NotifItemData(name: "sorrowcrow", action: "reposted on your feedback", color: Colors.purple, type: "Reposts", time: "Last 31 days"),
+    _NotifItemData(name: "courageouslion", action: "now follows you", color: Colors.orange, type: "Follows", time: "November 2025"),
+  ];
+
+  List<_NotifItemData> get _filteredNotifications {
+    if (_selectedTab == "All") return _allNotifications;
+    return _allNotifications.where((n) => n.type == _selectedTab).toList();
+  }
+
+  Map<String, List<_NotifItemData>> get _groupedNotifications {
+    final grouped = <String, List<_NotifItemData>>{};
+    for (final n in _filteredNotifications) {
+      grouped.putIfAbsent(n.time, () => []).add(n);
+    }
+    return grouped;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ref.watch(appColorsProvider);
+    
+    return Align(
+      alignment: Alignment.topRight,
+      child: Padding(
+        padding: const EdgeInsets.only(right: 60),
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            width: 420,
+            constraints: const BoxConstraints(maxHeight: 600),
+            decoration: BoxDecoration(
+              color: colors.card,
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(16),
+                bottomRight: Radius.circular(16),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: colors.panelShadow,
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Header
+                Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("Notifications", style: AppFonts.heading3(color: colors.textPrimary)),
+                      GestureDetector(
+                        onTap: () => Navigator.of(context).pop(),
+                        child: Icon(Icons.close, color: colors.iconSecondary, size: 20),
+                      ),
+                    ],
+                  ),
+                ),
+
+                // Tabs
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: _tabs.map((tab) => Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: GestureDetector(
+                          onTap: () => setState(() => _selectedTab = tab),
+                          child: MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: _selectedTab == tab ? colors.primaryLight : Colors.transparent,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text(
+                                tab,
+                                style: _selectedTab == tab
+                                    ? AppFonts.bodyMedium(color: colors.primary)
+                                    : AppFonts.bodyMedium(color: colors.textTertiary),
+                              ),
+                            ),
+                          ),
+                        ),
+                      )).toList(),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                // Notifications list
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: _groupedNotifications.entries.map((entry) {
+                        final time = entry.key;
+                        final items = entry.value;
+                        final isCollapsed = _collapsedSections[time] ?? false;
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            GestureDetector(
+                              onTap: () => setState(() => _collapsedSections[time] = !isCollapsed),
+                              child: MouseRegion(
+                                cursor: SystemMouseCursors.click,
+                                child: Row(
+                                  children: [
+                                    Text(time, style: AppFonts.heading3(color: colors.textPrimary)),
+                                    const Spacer(),
+                                    Icon(isCollapsed ? Icons.expand_more : Icons.expand_less, color: colors.iconSecondary, size: 20),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            if (!isCollapsed) ...[
+                              const SizedBox(height: 12),
+                              ...items.map((item) => Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: Row(
+                                  children: [
+                                    CircleAvatar(radius: 20, backgroundColor: item.color, child: const Icon(Icons.person, color: Colors.white, size: 20)),
+                                    const SizedBox(width: 12),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(item.name, style: AppFonts.bodyMedium(color: colors.textPrimary).copyWith(fontWeight: FontWeight.bold)),
+                                        Text(item.action, style: AppFonts.bodySmall(color: colors.textSecondary)),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              )),
+                            ] else
+                              const SizedBox(height: 8),
+                            const SizedBox(height: 8),
+                          ],
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NotifItemData {
+  final String name;
+  final String action;
+  final Color color;
+  final String type;
+  final String time;
+  _NotifItemData({required this.name, required this.action, required this.color, required this.type, required this.time});
+}
+
+// ==========================================
+//           PROFILE PANEL
+// ==========================================
+class _ProfilePanel extends ConsumerWidget {
+  const _ProfilePanel();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(appColorsProvider);
+    final themeNotifier = ref.read(themeModeProvider.notifier);
+    final isDarkMode = ref.watch(isDarkModeProvider);
+
+    return Align(
+      alignment: Alignment.topRight,
+      child: Material(
+        color: Colors.transparent,
+        child: Container(
+          width: 320,
+          decoration: BoxDecoration(
+            color: colors.card,
+            borderRadius: const BorderRadius.only(
+              bottomLeft: Radius.circular(16),
+              bottomRight: Radius.circular(16),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
+                      child: Icon(Icons.chevron_left, color: colors.iconSecondary, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    CircleAvatar(
+                      radius: 16,
+                      backgroundColor: colors.accent,
+                      child: const Icon(Icons.person, size: 18, color: Colors.white),
+                    ),
+                    const SizedBox(width: 10),
+                    Text("shytarsier #0816", style: AppFonts.bodyMedium(color: colors.textPrimary)),
+                  ],
+                ),
+              ),
+
+              // Dark mode toggle
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: GestureDetector(
+                  onTap: () => themeNotifier.toggleTheme(),
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF333333),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isDarkMode ? Icons.light_mode : Icons.dark_mode, 
+                            color: Colors.orangeAccent, 
+                            size: 20
+                          ),
+                          const SizedBox(width: 8),
+                          Text(isDarkMode ? "Light mode" : "Dark mode", style: AppFonts.bodyMedium(color: Colors.white)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Menu items
+              _menuItem(Icons.location_on, "Set location", colors.error, colors.textPrimary, colors.iconSecondary),
+              _menuItem(Icons.help, "Help Center", colors.primary, colors.textPrimary, colors.iconSecondary, hasArrow: true),
+              _menuItem(Icons.swap_horiz, "Switch Account", colors.iconSecondary, colors.textPrimary, colors.iconSecondary),
+              _menuItem(Icons.logout, "Logout", colors.iconSecondary, colors.textPrimary, colors.iconSecondary),
+
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _menuItem(IconData icon, String text, Color iconColor, Color textColor, Color arrowColor, {bool hasArrow = false}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Row(
+        children: [
+          Icon(icon, color: iconColor, size: 20),
+          const SizedBox(width: 12),
+          Text(text, style: AppFonts.bodyMedium(color: textColor)),
+          if (hasArrow) ...[
+            const Spacer(),
+            Icon(Icons.chevron_right, color: arrowColor, size: 20),
+          ],
+        ],
       ),
     );
   }
@@ -195,19 +768,20 @@ class TopNavigationBar extends StatelessWidget {
 //           LEFT SIDEBAR (Menu Only)
 // ==========================================
 
-class LeftSidebar extends StatefulWidget {
+class LeftSidebar extends ConsumerStatefulWidget {
   const LeftSidebar({super.key});
 
   @override
-  State<LeftSidebar> createState() => _LeftSidebarState();
+  ConsumerState<LeftSidebar> createState() => _LeftSidebarState();
 }
 
-class _LeftSidebarState extends State<LeftSidebar> {
+class _LeftSidebarState extends ConsumerState<LeftSidebar> {
   bool _complaintsOpen = false;
 
   @override
   Widget build(BuildContext context) {
-    // Removed Logo & Search from here as they are now in TopNavBar
+    final colors = ref.watch(appColorsProvider);
+    
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: Column(
@@ -216,16 +790,16 @@ class _LeftSidebarState extends State<LeftSidebar> {
           // User Profile Mini
           Row(
             children: [
-              const CircleAvatar(
+              CircleAvatar(
                 radius: 20,
-                backgroundColor: Colors.blueAccent,
-                child: Icon(Icons.person, color: Colors.white),
+                backgroundColor: colors.accent,
+                child: const Icon(Icons.person, color: Colors.white),
               ),
               const SizedBox(width: 12),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text("shytarsier #0816", style: AppFonts.bodyMedium()),
+                  Text("shytarsier #0816", style: AppFonts.bodyMedium(color: colors.textPrimary)),
                 ],
               ),
             ],
@@ -242,13 +816,13 @@ class _LeftSidebarState extends State<LeftSidebar> {
                   builder: (context) => const CreateFeedbackModal(initialView: FeedbackModalView.main),
                 );
               },
-              child: _navItem(Icons.add_box, "Create feedback", color: Colors.blue),
+              child: _navItem(Icons.add_box, "Create feedback", colors),
             ),
           ),
-          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.explore, "Explore", color: Colors.blue)),
-          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.person, "Following", color: Colors.blue)),
-          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.bookmark, "Saved", color: Colors.blue)),
-          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.report, "Reports", color: Colors.blue)),
+          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.explore, "Explore", colors)),
+          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.person, "Following", colors)),
+          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.bookmark, "Saved", colors)),
+          MouseRegion(cursor: SystemMouseCursors.click, child: _navItem(Icons.report, "Reports", colors)),
 
 
           const SizedBox(height: 30),
@@ -257,10 +831,10 @@ class _LeftSidebarState extends State<LeftSidebar> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text("My Feedbacks", style: AppFonts.heading3()),
+              Text("My Feedbacks", style: AppFonts.heading3(color: colors.textPrimary)),
               IconButton(
                 onPressed: () {},
-                icon: const Icon(Icons.refresh, size: 18, color: Colors.grey),
+                icon: Icon(Icons.refresh, size: 18, color: colors.iconSecondary),
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
               ),
@@ -271,51 +845,51 @@ class _LeftSidebarState extends State<LeftSidebar> {
           // Collapsible Menu
           GestureDetector(
             onTap: () => setState(() => _complaintsOpen = !_complaintsOpen),
-            child: _navItem(Icons.warning, "Complaints", color: Colors.blue, isExpanded: true, isOpen: _complaintsOpen),
+            child: _navItem(Icons.warning, "Complaints", colors, isExpanded: true, isOpen: _complaintsOpen),
           ),
           if (_complaintsOpen)
             Padding(
               padding: const EdgeInsets.only(left: 40, bottom: 10),
               child: Column(
                 children: [
-                  _subNavItem(Icons.check_circle, "Resolved", Colors.blue),
-                  _subNavItem(Icons.construction, "In Progress", Colors.blue, isActive: true),
-                  _subNavItem(Icons.pause, "On hold", Colors.blue),
+                  _subNavItem(Icons.check_circle, "Resolved", colors),
+                  _subNavItem(Icons.construction, "In Progress", colors, isActive: true),
+                  _subNavItem(Icons.pause, "On hold", colors),
                 ],
               ),
             ),
 
-          _navItem(Icons.lightbulb, "Suggestions", color: Colors.blue),
-          _navItem(Icons.thumb_up, "Compliments", color: Colors.blue),
+          _navItem(Icons.lightbulb, "Suggestions", colors),
+          _navItem(Icons.thumb_up, "Compliments", colors),
         ],
       ),
     );
   }
 
-  Widget _navItem(IconData icon, String text, {Color color = Colors.black54, bool isExpanded = false, bool isOpen = false}) {
+  Widget _navItem(IconData icon, String text, AppColorScheme colors, {bool isExpanded = false, bool isOpen = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: [
-          Icon(icon, color: color, size: 24),
+          Icon(icon, color: colors.primary, size: 24),
           const SizedBox(width: 16),
           Expanded(
-            child: Text(text, style: AppFonts.bodyMedium()),
+            child: Text(text, style: AppFonts.bodyMedium(color: colors.textPrimary)),
           ),
-          if (isExpanded) FaIcon(isOpen ? FontAwesomeIcons.chevronUp : FontAwesomeIcons.chevronDown, color: Colors.grey, size: 14),
+          if (isExpanded) FaIcon(isOpen ? FontAwesomeIcons.chevronUp : FontAwesomeIcons.chevronDown, color: colors.iconSecondary, size: 14),
         ],
       ),
     );
   }
 
-  Widget _subNavItem(IconData icon, String text, Color iconColor, {bool isActive = false}) {
+  Widget _subNavItem(IconData icon, String text, AppColorScheme colors, {bool isActive = false}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          Icon(icon, color: iconColor, size: 20),
+          Icon(icon, color: colors.primary, size: 20),
           const SizedBox(width: 12),
-          Text(text, style: isActive ? AppFonts.bodyMedium() : AppFonts.bodySmall()),
+          Text(text, style: isActive ? AppFonts.bodyMedium(color: colors.textPrimary) : AppFonts.bodySmall(color: colors.textSecondary)),
           if (isActive) ...[
             const Spacer(),
             Container(
@@ -365,20 +939,22 @@ class MainFeed extends ConsumerWidget {
   }
 }
 
-class ShareExperienceCard extends StatelessWidget {
+class ShareExperienceCard extends ConsumerWidget {
   const ShareExperienceCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(appColorsProvider);
+    
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.card,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.08),
+              color: colors.shadow,
               blurRadius: 8,
               offset: const Offset(0, 2),
             )
@@ -388,9 +964,9 @@ class ShareExperienceCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const CircleAvatar(
-              backgroundColor: Colors.blueAccent,
-              child: Icon(Icons.person, color: Colors.white),
+            CircleAvatar(
+              backgroundColor: colors.accent,
+              child: const Icon(Icons.person, color: Colors.white),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -406,10 +982,10 @@ class ShareExperienceCard extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF5F7F9),
+                      color: colors.inputBackground,
                       borderRadius: BorderRadius.circular(24),
                     ),
-                    child: Text("Share your experience with us", style: AppFonts.bodySmall()),
+                    child: Text("Share your experience with us", style: AppFonts.bodySmall(color: colors.textSecondary)),
                   ),
                 ),
               ),
@@ -418,7 +994,7 @@ class ShareExperienceCard extends StatelessWidget {
             _actionIcon(
               Icons.image, 
               "Photo", 
-              Colors.green, 
+              colors.success, 
               context, 
               autoPickPhoto: true
             ),
@@ -426,7 +1002,7 @@ class ShareExperienceCard extends StatelessWidget {
             _actionIcon(
               Icons.location_on, 
               "Location", 
-              Colors.red, 
+              colors.error, 
               context, 
               initialView: FeedbackModalView.location
             ),
@@ -434,7 +1010,7 @@ class ShareExperienceCard extends StatelessWidget {
             _actionIcon(
               FontAwesomeIcons.bullhorn, 
               "Complaint Type", 
-              Colors.amber, 
+              colors.amber, 
               context, 
               initialView: FeedbackModalView.feedbackType
             ),
@@ -478,16 +1054,16 @@ class ShareExperienceCard extends StatelessWidget {
 }
 
 
-class FeedbackCard extends StatefulWidget {
+class FeedbackCard extends ConsumerStatefulWidget {
   final model.Feedback feedback;
 
   const FeedbackCard({super.key, required this.feedback});
 
   @override
-  State<FeedbackCard> createState() => _FeedbackCardState();
+  ConsumerState<FeedbackCard> createState() => _FeedbackCardState();
 }
 
-class _FeedbackCardState extends State<FeedbackCard> {
+class _FeedbackCardState extends ConsumerState<FeedbackCard> {
   late bool isLiked;
   late int likesCount;
   bool isSaved = false;
@@ -540,19 +1116,18 @@ class _FeedbackCardState extends State<FeedbackCard> {
     }
   }
 
-  Widget _tag(IconData icon, String text, Color color) {
+  Widget _tag(IconData icon, String text, Color color, Color textColor) {
     return Row(
       children: [
         Icon(icon, size: 12, color: color),
         const SizedBox(width: 4),
-        Text(text, style: AppFonts.caption()),
+        Text(text, style: AppFonts.caption(color: textColor)),
       ],
     );
   }
 
   String _formatLocationName(String? name) {
     if (name == null) return 'Unknown';
-    // If name matches "My location (Place)", extract "Place"
     if (name.toLowerCase().startsWith('my location') && name.contains('(') && name.contains(')')) {
       final startIndex = name.indexOf('(') + 1;
       final endIndex = name.indexOf(')');
@@ -565,9 +1140,10 @@ class _FeedbackCardState extends State<FeedbackCard> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = ref.watch(appColorsProvider);
+    
     final user = widget.feedback.user;
     final username = user?.username ?? 'Citizen';
-    // Format CitiID to be #0001
     String citiId = user?.citiId ?? '';
     if (citiId.toUpperCase().startsWith("CITI")) {
       citiId = "#${citiId.substring(4)}";
@@ -577,11 +1153,11 @@ class _FeedbackCardState extends State<FeedbackCard> {
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: colors.card,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.08),
+              color: colors.shadow,
               blurRadius: 8,
               offset: const Offset(0, 2),
             )
@@ -599,9 +1175,9 @@ class _FeedbackCardState extends State<FeedbackCard> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const CircleAvatar(
-                        backgroundColor: Colors.blueAccent,
-                        child: Icon(Icons.person, color: Colors.white),
+                      CircleAvatar(
+                        backgroundColor: colors.accent,
+                        child: const Icon(Icons.person, color: Colors.white),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -611,18 +1187,18 @@ class _FeedbackCardState extends State<FeedbackCard> {
                             // Username + CitiID + Follow + Bookmark
                             Row(
                               children: [
-                                Text(username, style: AppFonts.bodyMedium()),
+                                Text(username, style: AppFonts.bodyMedium(color: colors.textPrimary)),
                                 const SizedBox(width: 6),
-                                Text(citiId, style: AppFonts.bodyMedium(color: Colors.grey)),
+                                Text(citiId, style: AppFonts.bodyMedium(color: colors.textTertiary)),
                                 const SizedBox(width: 8),
-                                Text("•", style: AppFonts.caption(color: Colors.grey)),
+                                Text("•", style: AppFonts.caption(color: colors.textTertiary)),
                                 const SizedBox(width: 8),
                                 GestureDetector(
                                   onTap: _toggleFollow,
                                   child: Text(
                                     isFollowing ? "Unfollow" : "Follow",
                                     style: AppFonts.bodyMedium(
-                                      color: isFollowing ? Colors.grey : Colors.blue
+                                      color: isFollowing ? colors.textTertiary : colors.primary
                                     )
                                   ),
                                 ),
@@ -635,7 +1211,7 @@ class _FeedbackCardState extends State<FeedbackCard> {
                                       cursor: SystemMouseCursors.click,
                                       child: Icon(
                                         isSaved ? Icons.bookmark : Icons.bookmark_border, 
-                                        color: Colors.blue, 
+                                        color: colors.primary, 
                                         size: 22
                                       ),
                                     ),
@@ -649,44 +1225,24 @@ class _FeedbackCardState extends State<FeedbackCard> {
                               scrollDirection: Axis.horizontal,
                               child: Row(
                                 children: [
-                                  Text(_formatTime(widget.feedback.createdAt), style: AppFonts.caption()),
+                                  Text(_formatTime(widget.feedback.createdAt), style: AppFonts.caption(color: colors.textHint)),
                                   const SizedBox(width: 8),
-                                  Text("•", style: AppFonts.caption()),
+                                  Text("•", style: AppFonts.caption(color: colors.textHint)),
                                   const SizedBox(width: 8),
-                                  // 1. Complaint Type (Red)
-                                  _tag(
-                                    FontAwesomeIcons.bullhorn, 
-                                    _getComplaintType(widget.feedback.complaintType), 
-                                    Colors.amber
-                                  ),
+                                  _tag(FontAwesomeIcons.bullhorn, _getComplaintType(widget.feedback.complaintType), colors.amber, colors.textHint),
                                   const SizedBox(width: 8),
-                                  Text("•", style: AppFonts.caption()),
+                                  Text("•", style: AppFonts.caption(color: colors.textHint)),
                                   const SizedBox(width: 8),
-                                  // 2. Service Category (Blue)
-                                  _tag(
-                                    Icons.grid_view_rounded, 
-                                    widget.feedback.serviceCategory?.name ?? 'General', 
-                                    Colors.blue
-                                  ),
+                                  _tag(Icons.grid_view_rounded, widget.feedback.serviceCategory?.name ?? 'General', colors.primary, colors.textHint),
                                   const SizedBox(width: 8),
-                                  Text("•", style: AppFonts.caption()),
+                                  Text("•", style: AppFonts.caption(color: colors.textHint)),
                                   const SizedBox(width: 8),
-                                  // 3. Location (Orange) -> Changed to Red to match other location icons
-                                  _tag(
-                                    Icons.location_on, 
-                                    _formatLocationName(widget.feedback.location?.name), 
-                                    Colors.red
-                                  ),
-                                  // 4. Verified (Blue)
+                                  _tag(Icons.location_on, _formatLocationName(widget.feedback.location?.name), colors.error, colors.textHint),
                                   if (widget.feedback.isVerified) ...[
                                     const SizedBox(width: 8),
-                                    Text("•", style: AppFonts.caption()),
+                                    Text("•", style: AppFonts.caption(color: colors.textHint)),
                                     const SizedBox(width: 8),
-                                    _tag(
-                                      Icons.verified, 
-                                      "Verified", 
-                                      Colors.blue
-                                    ),
+                                    _tag(Icons.verified, "Verified", colors.primary, colors.textHint),
                                   ]
                                 ],
                               ),
@@ -698,7 +1254,7 @@ class _FeedbackCardState extends State<FeedbackCard> {
                   ),
                   const SizedBox(height: 12),
                   // Content Text
-                  Text(widget.feedback.caption, style: AppFonts.bodyMedium()),
+                  Text(widget.feedback.caption, style: AppFonts.bodyMedium(color: colors.textSecondary)),
                   const SizedBox(height: 15),
                 ],
               ),
@@ -708,49 +1264,49 @@ class _FeedbackCardState extends State<FeedbackCard> {
 
              // Stats
              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  children: [
-                    Tooltip(
-                      message: isLiked ? "Unlike" : "Like",
-                      child: GestureDetector(
-                        onTap: _toggleLike,
-                        child: MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: Icon(
-                            isLiked ? Icons.favorite : Icons.favorite_border, 
-                            color: isLiked ? Colors.red : Colors.grey, 
-                            size: 22
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(likesCount.toString(), style: AppFonts.bodyMedium()),
-                    const Spacer(),
-                    
-                    Tooltip(
-                      message: "Comment",
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: const Icon(Icons.chat_bubble_outline, color: Colors.grey, size: 20),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(widget.feedback.discussionsCount.toString(), style: AppFonts.bodyMedium()),
-                    const Spacer(),
+               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+               child: Row(
+                 children: [
+                   Tooltip(
+                     message: isLiked ? "Unlike" : "Like",
+                     child: GestureDetector(
+                       onTap: _toggleLike,
+                       child: MouseRegion(
+                         cursor: SystemMouseCursors.click,
+                         child: Icon(
+                           isLiked ? Icons.favorite : Icons.favorite_border, 
+                           color: isLiked ? colors.error : colors.iconSecondary, 
+                           size: 22
+                         ),
+                       ),
+                     ),
+                   ),
+                   const SizedBox(width: 8),
+                   Text(likesCount.toString(), style: AppFonts.bodyMedium(color: colors.textPrimary)),
+                   const Spacer(),
+                   
+                   Tooltip(
+                     message: "Comment",
+                     child: MouseRegion(
+                       cursor: SystemMouseCursors.click,
+                       child: Icon(Icons.chat_bubble_outline, color: colors.iconSecondary, size: 20),
+                     ),
+                   ),
+                   const SizedBox(width: 8),
+                   Text(widget.feedback.discussionsCount.toString(), style: AppFonts.bodyMedium(color: colors.textPrimary)),
+                   const Spacer(),
 
-                    Tooltip(
-                      message: "Share",
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: const Icon(Icons.share, color: Colors.grey, size: 20),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(widget.feedback.sharesCount.toString(), style: AppFonts.bodyMedium()),
-                  ],
-                ),
+                   Tooltip(
+                     message: "Share",
+                     child: MouseRegion(
+                       cursor: SystemMouseCursors.click,
+                       child: Icon(Icons.share, color: colors.iconSecondary, size: 20),
+                     ),
+                   ),
+                   const SizedBox(width: 8),
+                   Text(widget.feedback.sharesCount.toString(), style: AppFonts.bodyMedium(color: colors.textPrimary)),
+                 ],
+               ),
              )
           ],
         ),
@@ -759,6 +1315,8 @@ class _FeedbackCardState extends State<FeedbackCard> {
   }
 
   Widget _buildStatusFooter() {
+    final colors = ref.watch(appColorsProvider);
+    
     // 1. Help Us Verify (Unverified AND Not Resolved AND Not Rejected)
     if (!widget.feedback.isVerified && 
         widget.feedback.status != model.FeedbackStatus.resolved && 
@@ -767,24 +1325,24 @@ class _FeedbackCardState extends State<FeedbackCard> {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFF00BB3E).withValues(alpha: 0.04),
+          color: colors.success.withValues(alpha: 0.04),
           border: Border(
-            left: BorderSide(color: const Color(0xFF00BB3E).withValues(alpha: 0.2), width: 4),
+            left: BorderSide(color: colors.success.withValues(alpha: 0.2), width: 4),
           ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text("Help us verify this information", style: AppFonts.bodyMedium()),
+            Text("Help us verify this information", style: AppFonts.bodyMedium(color: colors.textPrimary)),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF00BB3E).withValues(alpha: 0.08),
+                color: colors.success.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: Text(
                 "Confirm",
-                style: AppFonts.bodySmall(color: const Color(0xFF00BB3E)),
+                style: AppFonts.bodySmall(color: colors.success),
               ),
             ),
           ],
@@ -800,15 +1358,15 @@ class _FeedbackCardState extends State<FeedbackCard> {
       switch (widget.feedback.status) {
         case model.FeedbackStatus.inProgress:
           text = "This feedback is being processed.";
-          color = Colors.green;
+          color = colors.success;
           break;
         case model.FeedbackStatus.onHold:
           text = "This feedback is on hold.";
-          color = Colors.orange;
+          color = colors.warning;
           break;
         case model.FeedbackStatus.resolved:
           text = "This feedback is resolved.";
-          color = Colors.blue; 
+          color = colors.primary; 
           break;
         default:
           return const SizedBox.shrink(); // Hide if Pending/Rejected
@@ -824,9 +1382,9 @@ class _FeedbackCardState extends State<FeedbackCard> {
           ),
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween, // Ensure button is right-aligned
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(child: Text(text, style: AppFonts.bodyMedium())),
+            Expanded(child: Text(text, style: AppFonts.bodyMedium(color: colors.textPrimary))),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               decoration: BoxDecoration(
@@ -849,12 +1407,13 @@ class _FeedbackCardState extends State<FeedbackCard> {
 //           RIGHT SIDEBAR (Widgets Only)
 // ==========================================
 
-class RightSidebar extends StatelessWidget {
+class RightSidebar extends ConsumerWidget {
   const RightSidebar({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    // Removed Top Icons (Home/Grid/Notif) as they are now in TopNavBar
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = ref.watch(appColorsProvider);
+    
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -863,11 +1422,11 @@ class RightSidebar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.card,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withValues(alpha: 0.05),
+                  color: colors.shadow,
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 )
@@ -879,30 +1438,30 @@ class RightSidebar extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("What's happening", style: AppFonts.heading3()),
+                    Text("What's happening", style: AppFonts.heading3(color: colors.textPrimary)),
                     IconButton(
                       onPressed: () {},
-                      icon: const Icon(Icons.refresh, size: 18, color: Colors.grey),
+                      icon: Icon(Icons.refresh, size: 18, color: colors.textTertiary),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                _trendingItem("fire", "bastos na employee sa city hall"),
-                _trendingItem("2", "sirang daan anonas"),
-                _trendingItem("3", "basura san vicente"),
-                _trendingItem("4", "traffic sa 168"),
+                _trendingItem("fire", "bastos na employee sa city hall", colors.textPrimary, colors.textTertiary, colors.primary),
+                _trendingItem("2", "sirang daan anonas", colors.textPrimary, colors.textTertiary, colors.primary),
+                _trendingItem("3", "basura san vicente", colors.textPrimary, colors.textTertiary, colors.primary),
+                _trendingItem("4", "traffic sa 168", colors.textPrimary, colors.textTertiary, colors.primary),
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    const SizedBox(
+                    SizedBox(
                       width: 16, 
                       height: 16, 
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.blueAccent)
+                      child: CircularProgressIndicator(strokeWidth: 2, color: colors.accent)
                     ),
                     const SizedBox(width: 10),
-                    Text("Almost done, looking for buzz...", style: AppFonts.caption()),
+                    Text("Almost done, looking for buzz...", style: AppFonts.caption(color: colors.textTertiary)),
                   ],
                 )
               ],
@@ -915,11 +1474,11 @@ class RightSidebar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: colors.card,
               borderRadius: BorderRadius.circular(16),
                boxShadow: [
                 BoxShadow(
-                  color: Colors.grey.withValues(alpha: 0.05),
+                  color: colors.shadow,
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 )
@@ -931,19 +1490,19 @@ class RightSidebar extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("Recent from Following", style: AppFonts.heading3()),
+                    Text("Recent from Following", style: AppFonts.heading3(color: colors.textPrimary)),
                     IconButton(
                       onPressed: () {},
-                      icon: const Icon(Icons.refresh, color: Colors.grey, size: 18),
+                      icon: Icon(Icons.refresh, color: colors.textTertiary, size: 18),
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                     ),
                   ],
                 ),
                 const SizedBox(height: 16),
-                _followingItem("pinkpanther", Colors.pink, "2 new posts"),
-                _followingItem("bravetamaraw", Colors.brown, "1 new post"),
-                _followingItem("timidshark", Colors.purple, "4 new posts"),
+                _followingItem("pinkpanther", Colors.pink, "2 new posts", colors.textSecondary, colors.textTertiary),
+                _followingItem("bravetamaraw", Colors.brown, "1 new post", colors.textSecondary, colors.textTertiary),
+                _followingItem("timidshark", Colors.purple, "4 new posts", colors.textSecondary, colors.textTertiary),
               ],
             ),
           ),
@@ -952,7 +1511,7 @@ class RightSidebar extends StatelessWidget {
     );
   }
 
-  static Widget _trendingItem(String iconOrNum, String text) {
+  static Widget _trendingItem(String iconOrNum, String text, Color textColor, Color captionColor, Color primaryColor) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -961,17 +1520,17 @@ class RightSidebar extends StatelessWidget {
             width: 24,
             child: iconOrNum == "fire" 
               ? const Icon(Icons.local_fire_department, color: Colors.red, size: 20)
-              : Text(iconOrNum, style: AppFonts.heading1(color: Colors.blue)),
+              : Text(iconOrNum, style: AppFonts.heading1(color: primaryColor)),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text(text, style: AppFonts.bodyMedium())),
-          Icon(Icons.north_east, size: 14, color: Colors.grey[400]),
+          Expanded(child: Text(text, style: AppFonts.bodyMedium(color: textColor))),
+          Icon(Icons.north_east, size: 14, color: captionColor),
         ],
       ),
     );
   }
 
-  static Widget _followingItem(String name, Color color, String status) {
+  static Widget _followingItem(String name, Color color, String status, Color textColor, Color captionColor) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -986,7 +1545,7 @@ class RightSidebar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("$name #0816", style: AppFonts.bodySmall()),
+                Text("$name #0816", style: AppFonts.bodySmall(color: textColor)),
               ],
             )
           ),
@@ -996,7 +1555,7 @@ class RightSidebar extends StatelessWidget {
             decoration: const BoxDecoration(color: Colors.green, shape: BoxShape.circle)
           ),
           const SizedBox(width: 6),
-          Text(status, style: AppFonts.caption()),
+          Text(status, style: AppFonts.caption(color: captionColor)),
         ],
       ),
     );

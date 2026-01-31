@@ -171,29 +171,17 @@ class _CreateFeedbackModalState extends ConsumerState<CreateFeedbackModal> {
   void _handleDiscard(VoidCallback action) {
     _showConfirmationDialog(
       title: "Discard changes?",
-      content: "You have unsaved changes. Are you sure you want to discard them?",
+      content: "Your thoughts will vanish into the void... Are you sure? 🌀",
       onConfirm: action,
       confirmText: "Discard",
       actionMessage: "The feedback has been discarded",
     );
   }
 
-  void _handleDelete() {
-    _showConfirmationDialog(
-      title: "Delete Content",
-      content: "Are you sure you want to delete this feedback content?",
-      onConfirm: () {
-        // Clear content logic here
-      },
-      confirmText: "Delete",
-      actionMessage: "The feedback has been deleted",
-    );
-  }
-
   void _handleDraft() {
    _showConfirmationDialog(
       title: "Save Draft",
-      content: "Do you want to save this feedback as a draft?",
+      content: "We'll keep your thoughts safe for later! 📝",
       onConfirm: () {},
       confirmText: "Save",
       actionMessage: "The feedback has been saved as draft",
@@ -203,7 +191,7 @@ class _CreateFeedbackModalState extends ConsumerState<CreateFeedbackModal> {
   void _handlePost() {
     _showConfirmationDialog(
       title: "Post Feedback",
-      content: "Are you sure you want to post this feedback?",
+      content: "Ready to share your voice with the community? 🎉",
       onConfirm: () {},
       confirmText: "Post",
       isPost: true,

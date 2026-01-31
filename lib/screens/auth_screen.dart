@@ -311,8 +311,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           SizedBox(height: 24.0 * uiScale),
           CitisenseTextField(
             controller: _emailController,
-            hintText: 'Enter your email',
-            prefixWidget: const FaIcon(FontAwesomeIcons.envelope, size: 18, color: Colors.grey),
+            hintText: 'Enter your username or email',
+            prefixWidget: const FaIcon(FontAwesomeIcons.at, size: 18, color: Colors.grey),
             fillColor: kIsWeb ? const Color.fromRGBO(42,120,255,0.08) : null,
             borderRadius: kIsWeb ? 12 : null,
             fontSize: 14 * uiScale,
@@ -322,7 +322,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           CitisenseTextField(
             controller: _passwordController,
             hintText: 'Enter your password',
-            prefixWidget: const FaIcon(FontAwesomeIcons.lock, size: 18, color: Colors.grey),
+            prefixWidget: const FaIcon(FontAwesomeIcons.key, size: 18, color: Colors.grey),
             isPassword: true,
             fillColor: kIsWeb ? const Color.fromRGBO(42,120,255,0.08) : null,
             borderRadius: kIsWeb ? 12 : null,
@@ -371,9 +371,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           Text("Join CitiSense and start contributing!", style: GoogleFonts.nunito(fontSize: 14 * uiScale, color: Colors.grey.shade600)),
           SizedBox(height: 24.0 * uiScale),
 
-          CitisenseTextField(controller: _emailController, hintText: 'Enter your email', prefixWidget: const FaIcon(FontAwesomeIcons.envelope, size: 18, color: Colors.grey), fontSize: 14 * uiScale, hintFontSize: 14 * uiScale),
+          CitisenseTextField(controller: _emailController, hintText: 'Enter your username or email', prefixWidget: const FaIcon(FontAwesomeIcons.at, size: 18, color: Colors.grey), fontSize: 14 * uiScale, hintFontSize: 14 * uiScale),
           SizedBox(height: 16.0 * uiScale),
-          CitisenseTextField(controller: _passwordController, hintText: 'Create a password', prefixWidget: const FaIcon(FontAwesomeIcons.lock, size: 18, color: Colors.grey), isPassword: true, fontSize: 14 * uiScale, hintFontSize: 14 * uiScale),
+          CitisenseTextField(controller: _passwordController, hintText: 'Create a password', prefixWidget: const FaIcon(FontAwesomeIcons.key, size: 18, color: Colors.grey), isPassword: true, fontSize: 14 * uiScale, hintFontSize: 14 * uiScale),
           SizedBox(height: 24.0 * uiScale),
 
           CitisenseButton(text: 'Sign Up', onPressed: _handleRegister, isLoading: _isLoading, fontSize: 16 * uiScale, verticalPadding: 16 * uiScale),
@@ -404,8 +404,8 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
           CitisenseTextField(
             controller: _emailController, 
-            hintText: 'Enter your email', 
-            prefixWidget: const FaIcon(FontAwesomeIcons.envelope, size: 18, color: Colors.grey),
+            hintText: 'Enter your username or email', 
+            prefixWidget: const FaIcon(FontAwesomeIcons.at, size: 18, color: Colors.grey),
             suffixIcon: TextButton(
                onPressed: _handleSendResetCode,
                child: Text('Send code', style: GoogleFonts.nunito(fontWeight: FontWeight.w600, color: const Color(0xFF4A72FF), fontSize: 13 * uiScale)),
@@ -464,7 +464,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           Text("We're almost there. Just some small changes...", style: GoogleFonts.nunito(fontSize: 14 * uiScale, color: Colors.grey.shade600)),
           SizedBox(height: 32.0 * uiScale),
 
-          CitisenseTextField(controller: _passwordController, hintText: 'Enter your password', prefixWidget: const FaIcon(FontAwesomeIcons.lock, size: 18, color: Colors.grey), isPassword: true, fontSize: 14 * uiScale, hintFontSize: 14 * uiScale),
+          CitisenseTextField(controller: _passwordController, hintText: 'Enter your password', prefixWidget: const FaIcon(FontAwesomeIcons.key, size: 18, color: Colors.grey), isPassword: true, fontSize: 14 * uiScale, hintFontSize: 14 * uiScale),
           SizedBox(height: 12.0 * uiScale),
           // Validation Hints
           Row(
@@ -481,7 +481,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             ],
           ),
           SizedBox(height: 16.0 * uiScale),
-          CitisenseTextField(controller: _confirmPasswordController, hintText: 'Re-enter your password', prefixWidget: const FaIcon(FontAwesomeIcons.lock, size: 18, color: Colors.grey), isPassword: true, fontSize: 14 * uiScale, hintFontSize: 14 * uiScale),
+          CitisenseTextField(controller: _confirmPasswordController, hintText: 'Re-enter your password', prefixWidget: const FaIcon(FontAwesomeIcons.key, size: 18, color: Colors.grey), isPassword: true, fontSize: 14 * uiScale, hintFontSize: 14 * uiScale),
           
           SizedBox(height: 32.0 * uiScale),
           CitisenseButton(text: 'Change password', onPressed: _handleChangePassword, fontSize: 16 * uiScale, verticalPadding: 16 * uiScale),

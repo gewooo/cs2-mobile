@@ -87,12 +87,12 @@ class UserRepository {
   }) async {
     try {
       final updates = <String, dynamic>{
-        if (username != null) 'username': username,
-        if (avatarUrl != null) 'avatar_url': avatarUrl,
-        if (locationId != null) 'location_id': locationId,
-        if (bio != null) 'bio': bio,
-        if (isVerified != null) 'is_verified': isVerified,
-        if (isActive != null) 'is_active': isActive,
+        'username': ?username,
+        'avatar_url': ?avatarUrl,
+        'location_id': ?locationId,
+        'bio': ?bio,
+        'is_verified': ?isVerified,
+        'is_active': ?isActive,
       };
 
       final response = await _supabase

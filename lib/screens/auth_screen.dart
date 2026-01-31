@@ -200,7 +200,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                       alignment: Alignment.topCenter,
                                       children: <Widget>[
                                         ...previousChildren,
-                                        if (currentChild != null) currentChild,
+                                        ?currentChild,
                                       ],
                                     );
                                   },
@@ -261,7 +261,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                                     alignment: Alignment.topCenter,
                                     children: <Widget>[
                                       ...previousChildren,
-                                      if (currentChild != null) currentChild,
+                                      ?currentChild,
                                     ],
                                   );
                                 },

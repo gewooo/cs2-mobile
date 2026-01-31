@@ -143,9 +143,9 @@ class FeedbackRepository {
   }) async {
     try {
       final updates = <String, dynamic>{
-        if (caption != null) 'caption': caption,
+        'caption': ?caption,
         if (status != null) 'status': status.name,
-        if (rating != null) 'rating': rating,
+        'rating': ?rating,
       };
 
       final response = await _supabase

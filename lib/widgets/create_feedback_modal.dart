@@ -33,6 +33,17 @@ class _CreateFeedbackModalState extends ConsumerState<CreateFeedbackModal> {
   String? _selectedServiceCategory;
   String? _selectedLocation;
   String _locationSearch = "";
+  
+  // Text controller for the feedback input
+  final TextEditingController _captionController = TextEditingController();
+  
+  // Check if there's any content to discard
+  bool get _hasContent {
+    return _captionController.text.trim().isNotEmpty ||
+        _selectedFeedbackType != null ||
+        _selectedServiceCategory != null ||
+        _selectedLocation != null;
+  }
   // Full Urdaneta City Barangays
   final List<String> _locations = [
     "Pick location", "My location", "City Hall", "Anonas", "Bactad East", "Bayaoas", "Bolaoen", "Cabaruan", "Cabuloan", "Camanang", 
@@ -58,6 +69,12 @@ class _CreateFeedbackModalState extends ConsumerState<CreateFeedbackModal> {
         _simulatePickPhoto();
       });
     }
+  }
+
+  @override
+  void dispose() {
+    _captionController.dispose();
+    super.dispose();
   }
 
   void _navigateTo(FeedbackModalView view) {
@@ -200,7 +217,11 @@ class _CreateFeedbackModalState extends ConsumerState<CreateFeedbackModal> {
   }
   
   void _handleCloseVariant() {
-    _handleDiscard(() {});
+    if (_hasContent) {
+      _handleDiscard(() {});
+    } else {
+      Navigator.of(context, rootNavigator: true).pop();
+    }
   }
 
   @override
@@ -304,7 +325,7 @@ class _CreateFeedbackModalState extends ConsumerState<CreateFeedbackModal> {
                 const SizedBox(width: 18),
                 Text("Create feedback", style: AppFonts.heading3(color: colors.textPrimary)),
                 GestureDetector(
-                  onTap: () => _handleDiscard(() {}),
+                  onTap: _handleCloseVariant,
                   child: FaIcon(FontAwesomeIcons.xmark, color: colors.textTertiary, size: 20),
                 ),
               ],
@@ -317,6 +338,7 @@ class _CreateFeedbackModalState extends ConsumerState<CreateFeedbackModal> {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: TextField(
+                controller: _captionController,
                 maxLines: null,
                 expands: true,
                 textAlignVertical: TextAlignVertical.top,

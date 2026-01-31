@@ -1,12 +1,20 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:citisense/providers/app_providers.dart';
-import 'package:citisense/screens/auth_screen.dart';
-import 'package:citisense/screens/splash_screen.dart';
-import 'package:citisense/screens/main_screen.dart';
-import 'package:citisense/screens/profile_screen.dart';
-import 'package:citisense/screens/settings_screen.dart';
-import 'package:citisense/screens/setup_screen.dart';
+import 'package:citisense/utils/platform_config.dart';
+
+// Mobile screens
+import 'package:citisense/screens/mobile/onboarding_screen.dart' as mobile;
+import 'package:citisense/screens/mobile/auth_screen.dart' as mobile;
+import 'package:citisense/screens/mobile/splash_screen.dart' as mobile;
+
+// Web screens
+import 'package:citisense/screens/web/auth_screen.dart' as web;
+import 'package:citisense/screens/web/main_screen.dart' as web;
+import 'package:citisense/screens/web/profile_screen.dart' as web;
+import 'package:citisense/screens/web/settings_screen.dart' as web;
+import 'package:citisense/screens/web/setup_screen.dart' as web;
 
 final routerProvider = Provider((ref) {
   final authState = ref.watch(authStateProvider);
@@ -14,8 +22,8 @@ final routerProvider = Provider((ref) {
   return GoRouter(
     initialLocation: '/',
     redirect: (context, state) {
-      // Show splash while loading auth state
-      if (authState.isLoading) {
+      // Show splash while loading auth state (mobile only)
+      if (authState.isLoading && PlatformConfig.isMobile) {
         return '/splash';
       }
 
@@ -38,30 +46,53 @@ final routerProvider = Provider((ref) {
       return null;
     },
     routes: [
+      // Splash screen (mobile only)
       GoRoute(
         path: '/splash',
-        builder: (context, state) => const SplashScreen(),
+        builder: (context, state) => const mobile.SplashScreen(),
       ),
+      // Auth screen (platform-specific)
       GoRoute(
         path: '/auth',
-        builder: (context, state) => const AuthScreen(),
+        builder: (context, state) {
+          if (PlatformConfig.isMobile) {
+            return mobile.OnboardingScreen(
+              onLoginPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const mobile.AuthScreen(initialMode: mobile.AuthMode.login),
+                  ),
+                );
+              },
+              onRegisterPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const mobile.AuthScreen(initialMode: mobile.AuthMode.register),
+                  ),
+                );
+              },
+            );
+          }
+          return const web.AuthScreen();
+        },
       ),
+      // Main screen (web only for now)
       GoRoute(
         path: '/',
-        builder: (context, state) => const MainScreen(),
+        builder: (context, state) => const web.MainScreen(),
         routes: [
           GoRoute(
             path: 'profile/:userId',
             builder: (context, state) =>
-                ProfileScreen(userId: state.pathParameters['userId'] ?? ''),
+                web.ProfileScreen(userId: state.pathParameters['userId'] ?? ''),
           ),
           GoRoute(
             path: 'settings',
-            builder: (context, state) => const SettingsScreen(),
+            builder: (context, state) => const web.SettingsScreen(),
           ),
           GoRoute(
             path: 'setup',
-            builder: (context, state) => const SetupScreen(),
+            builder: (context, state) => const web.SetupScreen(),
           ),
         ],
       ),

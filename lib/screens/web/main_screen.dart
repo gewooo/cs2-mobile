@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:citisense/theme/app_theme.dart';
 import 'package:citisense/theme/app_colors.dart';
-import 'package:citisense/providers/theme_provider.dart';
 import 'package:citisense/widgets/date_range_picker_modal.dart';
 
 // Home widgets
@@ -11,35 +9,12 @@ import 'package:citisense/widgets/home/left_sidebar.dart';
 import 'package:citisense/widgets/home/right_sidebar.dart';
 import 'package:citisense/widgets/home/main_feed.dart';
 
-// Views
-import 'package:citisense/screens/views/community_insights_view.dart';
-import 'package:citisense/screens/views/notifications_view.dart';
+// Views (web-specific)
+import 'package:citisense/screens/web/views/community_insights_view.dart';
+import 'package:citisense/screens/web/views/notifications_view.dart';
 
 // Re-export MainView, FeedTab, and InsightsFilter for use in other files
 export 'package:citisense/widgets/home/top_navigation_bar.dart' show MainView, FeedTab, InsightsFilter;
-
-void main() {
-  runApp(const ProviderScope(child: MyApp()));
-}
-
-class MyApp extends ConsumerWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final themeMode = ref.watch(themeModeProvider);
-    return MaterialApp(
-      title: 'CitiSense',
-      debugShowCheckedModeBanner: false,
-      theme: buildLightTheme(),
-      darkTheme: buildDarkTheme(),
-      themeMode: themeMode,
-      themeAnimationDuration: const Duration(milliseconds: 300),
-      themeAnimationCurve: Curves.easeInOut,
-      home: const MainScreen(),
-    );
-  }
-}
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});

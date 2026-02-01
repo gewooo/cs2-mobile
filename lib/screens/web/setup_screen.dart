@@ -1,6 +1,6 @@
 import 'package:citisense_core/citisense_core.dart';
-import 'package:citisense/widgets/citisense_button.dart';
-import 'package:citisense/widgets/citisense_text_field.dart';
+import 'widgets/citisense_button.dart';
+import 'widgets/citisense_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';

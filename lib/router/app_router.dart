@@ -8,6 +8,7 @@ import 'package:citisense/utils/platform_config.dart';
 import 'package:citisense/screens/mobile/onboarding_screen.dart' as mobile;
 import 'package:citisense/screens/mobile/auth_screen.dart' as mobile;
 import 'package:citisense/screens/mobile/splash_screen.dart' as mobile;
+import 'package:citisense/screens/mobile/main_screen.dart' as mobile;
 
 // Web screens
 import 'package:citisense/screens/web/auth_screen.dart' as web;
@@ -16,6 +17,13 @@ import 'package:citisense/screens/web/profile_screen.dart' as web;
 import 'package:citisense/screens/web/settings_screen.dart' as web;
 import 'package:citisense/screens/web/setup_screen.dart' as web;
 
+/// Check if running on mobile platform
+bool get _isMobilePlatform {
+  final result = PlatformConfig.isMobile;
+  debugPrint('📱 _isMobilePlatform check: $result (platform: ${PlatformConfig.platform})');
+  return result;
+}
+
 final routerProvider = Provider((ref) {
   final authState = ref.watch(authStateProvider);
 
@@ -23,7 +31,7 @@ final routerProvider = Provider((ref) {
     initialLocation: '/',
     redirect: (context, state) {
       // Show splash while loading auth state (mobile only)
-      if (authState.isLoading && PlatformConfig.isMobile) {
+      if (authState.isLoading && _isMobilePlatform) {
         return '/splash';
       }
 
@@ -55,7 +63,7 @@ final routerProvider = Provider((ref) {
       GoRoute(
         path: '/auth',
         builder: (context, state) {
-          if (PlatformConfig.isMobile) {
+          if (_isMobilePlatform) {
             return mobile.OnboardingScreen(
               onLoginPressed: () {
                 Navigator.of(context).push(
@@ -76,10 +84,16 @@ final routerProvider = Provider((ref) {
           return const web.AuthScreen();
         },
       ),
-      // Main screen (web only for now)
+      // Main screen (platform-specific)
       GoRoute(
         path: '/',
-        builder: (context, state) => const web.MainScreen(),
+        builder: (context, state) {
+          debugPrint('🏠 Building main screen, isMobile: $_isMobilePlatform');
+          if (_isMobilePlatform) {
+            return const mobile.MainScreen();
+          }
+          return const web.MainScreen();
+        },
         routes: [
           GoRoute(
             path: 'profile/:userId',

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:citisense/theme/app_fonts.dart';
 import 'package:citisense/theme/app_colors.dart';
-import 'package:citisense/widgets/create_feedback_modal.dart';
+import 'package:citisense/screens/web/widgets/create_feedback_modal.dart';
 
 class LeftSidebar extends ConsumerStatefulWidget {
   const LeftSidebar({super.key});

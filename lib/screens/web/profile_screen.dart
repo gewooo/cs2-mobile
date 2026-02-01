@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../widgets/layout/responsive_scaffold.dart';
+import 'widgets/layout/responsive_scaffold.dart';
 
 class ProfileScreen extends ConsumerWidget {
   final String userId;

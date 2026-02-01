@@ -5,8 +5,8 @@ import 'package:citisense/theme/app_fonts.dart';
 import 'package:citisense/theme/app_colors.dart';
 import 'package:citisense/providers/feedback_providers.dart';
 import 'package:citisense/models/feedback.dart' as model;
-import 'package:citisense/widgets/create_feedback_modal.dart';
-import 'package:citisense/widgets/home/top_navigation_bar.dart';
+import 'package:citisense/screens/web/widgets/create_feedback_modal.dart';
+import 'package:citisense/screens/web/widgets/home/top_navigation_bar.dart';
 
 class MainFeed extends ConsumerWidget {
   final FeedTab currentTab;

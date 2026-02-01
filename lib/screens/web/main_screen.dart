@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:citisense/theme/app_colors.dart';
-import 'package:citisense/widgets/date_range_picker_modal.dart';
+import 'package:citisense/screens/web/widgets/date_range_picker_modal.dart';
 
 // Home widgets
-import 'package:citisense/widgets/home/top_navigation_bar.dart';
-import 'package:citisense/widgets/home/left_sidebar.dart';
-import 'package:citisense/widgets/home/right_sidebar.dart';
-import 'package:citisense/widgets/home/main_feed.dart';
+import 'package:citisense/screens/web/widgets/home/top_navigation_bar.dart';
+import 'package:citisense/screens/web/widgets/home/left_sidebar.dart';
+import 'package:citisense/screens/web/widgets/home/right_sidebar.dart';
+import 'package:citisense/screens/web/widgets/home/main_feed.dart';
 
 // Views (web-specific)
 import 'package:citisense/screens/web/views/community_insights_view.dart';
 import 'package:citisense/screens/web/views/notifications_view.dart';
 
 // Re-export MainView, FeedTab, and InsightsFilter for use in other files
-export 'package:citisense/widgets/home/top_navigation_bar.dart' show MainView, FeedTab, InsightsFilter;
+export 'package:citisense/screens/web/widgets/home/top_navigation_bar.dart' show MainView, FeedTab, InsightsFilter;
 
 class MainScreen extends ConsumerStatefulWidget {
   const MainScreen({super.key});

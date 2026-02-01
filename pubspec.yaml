@@ -28,6 +28,7 @@ dependencies:
     path: packages/citisense_core
   citisense_ui:
     path: packages/citisense_ui
+  timeago: ^3.7.1
 
 dev_dependencies:
   flutter_test:

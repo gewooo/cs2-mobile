@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:citisense/providers/app_providers.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:citisense/screens/web/main_screen.dart';
 import 'setup_screen.dart';
 import 'forgot_password_screen.dart';
+import 'main_screen.dart';
 
 enum AuthMode { login, register }
 
@@ -58,42 +58,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   Future<void> _handleLogin() async {
     setState(() => _isLoading = true);
-    final email = _emailController.text.trim();
-    final password = _passwordController.text;
-
-    if (email.isEmpty || password.isEmpty) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Please enter email and password.'),
-            backgroundColor: Colors.red,
-          ),
-        );
-        setState(() => _isLoading = false);
-      }
-      return;
-    }
-
-    try {
-      await ref
-          .read(signInControllerProvider.notifier)
-          .signInWithEmail(email, password);
-      if (mounted) {
-        setState(() => _isLoading = false);
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const MainScreen()),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isLoading = false);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Login failed: $e'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+    
+    // TEMPORARY: Skip validation, go directly to main screen for testing
+    await Future.delayed(const Duration(milliseconds: 500)); // Small delay for UX
+    if (mounted) {
+      setState(() => _isLoading = false);
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const _TempMainScreenWrapper()),
+        (route) => false,
+      );
     }
   }
 
@@ -665,4 +638,14 @@ class _GoogleLogoPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+/// Temporary wrapper to show MainScreen without auth
+class _TempMainScreenWrapper extends StatelessWidget {
+  const _TempMainScreenWrapper();
+
+  @override
+  Widget build(BuildContext context) {
+    return const MainScreen();
+  }
 }

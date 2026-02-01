@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:citisense/screens/web/main_screen.dart';
+import 'package:go_router/go_router.dart';
 
 class SetupScreen extends StatefulWidget {
   const SetupScreen({super.key});
@@ -129,9 +129,7 @@ class _SetupScreenState extends State<SetupScreen> {
       return;
     }
 
-    Navigator.of(
-      context,
-    ).pushReplacement(MaterialPageRoute(builder: (_) => const MainScreen()));
+    context.go('/');
   }
 
   @override

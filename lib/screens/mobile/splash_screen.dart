@@ -1,18 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key, this.onFinished});
 
   final VoidCallback? onFinished;
-
-  static const String imgProperty1Default =
-      "http://localhost:3845/assets/fc31dfac2c88ab62cf3ba711004165869079956d.svg";
-  static const String imgProperty1Default1 =
-      "http://localhost:3845/assets/fc973c1a3c94011dd6b4aadd2f9d434fd5d22275.svg";
-  static const String imgFrame37 =
-      "http://localhost:3845/assets/8ee9e6357af516d6743d40a7979a6c5d31ad7ab2.svg";
 
   @override
   State<SplashScreen> createState() => _SplashScreenState();
@@ -55,80 +47,57 @@ class _SplashScreenState extends State<SplashScreen>
     return Scaffold(
       backgroundColor: const Color(0xFF2a78ff),
       body: SafeArea(
-        child: Column(
-          children: [
-            // Status bar
-            Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Row(
+        child: Center(
+          child: FadeTransition(
+            opacity: _fade,
+            child: ScaleTransition(
+              scale: _scale,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: Text(
-                      '8:00 AM',
-                      style: GoogleFonts.nunito(
-                        fontSize: 15,
-                        fontWeight: FontWeight.normal,
-                        color: Colors.white,
-                      ),
-                      textAlign: TextAlign.center,
+                  // App Icon
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(30),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.chat_bubble_rounded,
+                      color: Color(0xFF2a78ff),
+                      size: 60,
                     ),
                   ),
-                  SizedBox(
-                    height: 11.333,
-                    width: 79.02,
-                    child: SvgPicture.network(SplashScreen.imgFrame37),
+                  const SizedBox(height: 24),
+                  // App Name
+                  Text(
+                    'CitiSense',
+                    style: GoogleFonts.poppins(
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Your Voice, Your City',
+                    style: GoogleFonts.poppins(
+                      fontSize: 16,
+                      color: Colors.white.withOpacity(0.8),
+                    ),
                   ),
                 ],
               ),
             ),
-            // Centered content with animation
-            Expanded(
-              child: Center(
-                child: SizedBox(
-                  width: 226,
-                  height: 226,
-                  child: Stack(
-                    children: [
-                      SvgPicture.network(SplashScreen.imgProperty1Default1),
-                      Positioned(
-                        left: 226 * 0.2367, // 23.67%
-                        top: 226 * 0.2389, // 23.89%
-                        right: 226 * 0.2279, // 22.79%
-                        bottom: 226 * 0.2257, // 22.57%
-                        child: SizedBox(
-                          width: 121,
-                          height: 121,
-                          child: AnimatedBuilder(
-                            animation: _controller,
-                            builder: (context, child) {
-                              return FadeTransition(
-                                opacity: _fade,
-                                child: ScaleTransition(
-                                  scale: _scale,
-                                  child: child,
-                                ),
-                              );
-                            },
-                            child: Stack(
-                              children: [
-                                Positioned(
-                                  left: 121 * 0.4969, // 49.69%
-                                  right: 121 * 0.5, // 50% (since right-1/2)
-                                  top: 121 * 0.825, // 82.5%
-                                  bottom: 0,
-                                  child: SvgPicture.network(SplashScreen.imgProperty1Default),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:citisense/theme/app_fonts.dart';
 import 'package:citisense/theme/app_colors.dart';
-import 'package:citisense/widgets/home/top_navigation_bar.dart';
+import '../widgets/home/top_navigation_bar.dart';
 
 class CommunityInsightsView extends ConsumerWidget {
   final InsightsFilter currentFilter;

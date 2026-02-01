@@ -28,6 +28,12 @@ final serviceCategoryRepositoryProvider = Provider((ref) {
   return ServiceCategoryRepository(supabase);
 });
 
+// Notification Repository
+final notificationRepositoryProvider = Provider((ref) {
+  final supabase = ref.watch(supabaseProvider);
+  return NotificationRepository(supabase);
+});
+
 // Auth Service
 final authServiceProvider = Provider((ref) {
   final supabase = ref.watch(supabaseProvider);
@@ -76,6 +82,24 @@ final locationsProvider = FutureProvider<List<Location>>((ref) async {
 final serviceCategoriesProvider = FutureProvider<List<ServiceCategory>>((ref) async {
   final categoryRepository = ref.watch(serviceCategoryRepositoryProvider);
   return categoryRepository.getAllCategories();
+});
+
+// Notifications - all notifications
+final notificationsProvider = FutureProvider<List<AppNotification>>((ref) async {
+  final notificationRepository = ref.watch(notificationRepositoryProvider);
+  return notificationRepository.getNotifications();
+});
+
+// Notifications by type
+final notificationsByTypeProvider = FutureProvider.family<List<AppNotification>, NotificationType?>((ref, type) async {
+  final notificationRepository = ref.watch(notificationRepositoryProvider);
+  return notificationRepository.getNotifications(type: type);
+});
+
+// Unread notifications count
+final unreadNotificationsCountProvider = FutureProvider<int>((ref) async {
+  final notificationRepository = ref.watch(notificationRepositoryProvider);
+  return notificationRepository.getUnreadCount();
 });
 
 // Sign up controller

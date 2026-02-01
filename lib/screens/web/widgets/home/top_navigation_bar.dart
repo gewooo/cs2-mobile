@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:citisense/theme/app_fonts.dart';
 import 'package:citisense/theme/app_colors.dart';
-import 'package:citisense/widgets/panels/search_panel.dart';
-import 'package:citisense/widgets/panels/notifications_panel.dart';
-import 'package:citisense/widgets/panels/profile_panel.dart';
+import 'package:citisense/screens/web/widgets/panels/search_panel.dart';
+import 'package:citisense/screens/web/widgets/panels/notifications_panel.dart';
+import 'package:citisense/screens/web/widgets/panels/profile_panel.dart';
 
 enum MainView { home, communityInsights, notifications }
 enum FeedTab { following, forYou, nearby }

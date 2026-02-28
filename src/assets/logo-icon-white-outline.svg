@@ -1,0 +1,6 @@
+<svg width="502" height="502" viewBox="0 0 502 502" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Outer circle with tail - stroke only -->
+  <path d="M251 15C120.656 15 15 120.656 15 251C15 304.906 33.986 354.445 65.5 393.5L22 482H251C381.344 482 487 376.344 487 246C487 120.656 381.344 15 251 15Z" stroke="white" stroke-width="38" fill="none"/>
+  <!-- Smile - stroke arc -->
+  <path d="M145 295C175 355 210 380 251 380C292 380 327 355 357 295" stroke="white" stroke-width="38" stroke-linecap="round" fill="none"/>
+</svg>

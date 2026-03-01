@@ -233,6 +233,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       // TODO: Call API to signup
       console.log('Signup:', { email, fullName, username });
+      // Set user to complete signup and redirect to home
+      setUser({
+        id: `user-${Date.now()}`,
+        email,
+        fullName,
+        username,
+        role: 'user',
+      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Signup failed');
       throw err;

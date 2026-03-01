@@ -33,8 +33,6 @@ import {
   Share2,
   MapPin,
   Image as ImageIcon,
-  Sparkles,
-  Camera,
   ExternalLink,
   Home as HomeIcon,
   Bell,
@@ -44,6 +42,13 @@ import {
   UserPlus,
   LogOut,
   Grid2X2,
+  Repeat2,
+  Pencil,
+  Megaphone,
+  Smile,
+  Camera,
+  Sticker,
+  ArrowLeft,
 } from 'lucide-react';
 
 // Mock data
@@ -91,7 +96,7 @@ const mockPosts: FeedPost[] = [
     subcategory: 'Health',
     location: 'San Vicente',
     isVerifiedPost: true,
-    content: 'Nakakapundi na talaga yung health services dito sa amin. Jusko po, kanina pumunta ako sa health center kasi may ubo at lagna...',
+    content: 'Nakakapundi na talaga yung health services dito sa amin. Jusko po, kanina pumunta ako sa health center kasi may ubo at lagnat. Ang haba ng pila, halos 3 oras ako naghintay bago ako tinawag. Tapos pag dating ko sa doktor, 5 minutes lang ang consultation. Hindi man lang in-explain ng maayos kung ano yung gamot na binigay sa akin. Sana po ma-improve na yung sistema dito.',
     image: {
       url: 'https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800',
       width: 16,
@@ -118,12 +123,11 @@ const mockPosts: FeedPost[] = [
     subcategory: 'Infrastructure',
     location: 'Anonas',
     isVerifiedPost: false,
-    content: 'Dapat po maglagay na ng proper drainage system sa area namin. Tuwing umuulan, baha agad dito sa kanto ng Anonas at 168.',
+    content: 'Dapat po maglagay na ng proper drainage system sa area namin. Tuwing umuulan, baha agad dito sa kanto ng Anonas at 168. Kahit konting ulan lang, tumataas na yung tubig hanggang tuhod. Nahihirapan na yung mga vendor at commuters. Ilang taon na naming pinapaalam to sa barangay pero wala parin aksiyon.',
     image: {
       url: 'https://images.unsplash.com/photo-1534430480872-3498386e7856?w=800',
-      width: 2,
-      height: 3,
-      dominantColor: '#1a3d0c',
+      width: 5889,
+      height: 3926,
     },
     status: null,
     likes: 89,
@@ -146,11 +150,12 @@ const mockPosts: FeedPost[] = [
     subcategory: 'Public Service',
     location: 'City Hall',
     isVerifiedPost: true,
-    content: 'Kudos sa mga empleyado ng city hall! Napakabilis ng processing ng documents ko. Less than 30 minutes tapos na lahat ng kailangan ko.',
+    content: 'Kudos sa mga empleyado ng city hall! Napakabilis ng processing.',
     image: {
       url: 'https://images.unsplash.com/photo-1577495508048-b635879837f1?w=800',
-      width: 4,
-      height: 3,
+      width: 3888,
+      height: 5184,
+      dominantColor: '#e8e4e0',
     },
     status: 'in-progress',
     likes: 245,
@@ -172,7 +177,7 @@ const mockPosts: FeedPost[] = [
     subcategory: 'Traffic',
     location: 'Main Road',
     isVerifiedPost: false,
-    content: 'Grabe na talaga traffic dito sa main road lalo na pag rush hour. Isang oras na byahe dapat 15 minutes lang.',
+    content: 'Grabe na talaga traffic dito sa main road lalo na pag rush hour. Isang oras na byahe dapat 15 minutes lang. Nakakainis lalo na pag Monday, hindi gumagalaw yung mga sasakyan. Dapat talaga may traffic enforcer dito o kaya synchronize yung mga stop lights. Napakaraming oras nasasayang sa traffic araw-araw.',
     image: {
       url: 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800',
       width: 16,
@@ -198,7 +203,7 @@ const mockPosts: FeedPost[] = [
     subcategory: 'Parks',
     location: 'Central Park',
     isVerifiedPost: true,
-    content: 'Sana po dagdagan yung benches sa park. Ang daming senior citizens na walang mapupuwestan pag namamasyal.',
+    content: 'Sana po dagdagan yung benches sa park.',
     image: {
       url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800',
       width: 16,
@@ -224,11 +229,12 @@ const mockPosts: FeedPost[] = [
     subcategory: 'Safety',
     location: 'Barangay Hall',
     isVerifiedPost: false,
-    content: 'Salamat sa mga barangay tanods na 24/7 nagbabantay. Pakiramdam ko safe na maglakad kahit gabi dito sa amin.',
+    content: 'Salamat sa mga barangay tanods na 24/7 nagbabantay. Pakiramdam ko safe na maglakad kahit gabi dito sa amin. Dati kasi takot ako lumabas ng madaling araw pero ngayon kahit mag-jogging ako ng 5am feel ko protected. Malaking pasasalamat sa kanila at sa barangay captain natin na nag-organize nito.',
     image: {
       url: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=800',
-      width: 16,
-      height: 9,
+      width: 4912,
+      height: 6144,
+      dominantColor: '#d4c8b8',
     },
     status: null,
     likes: 423,
@@ -250,7 +256,7 @@ const mockPosts: FeedPost[] = [
     subcategory: 'Cleanliness',
     location: 'Market Area',
     isVerifiedPost: true,
-    content: 'Ang dumi na ng market area natin. Sana po may regular cleanup drive.',
+    content: 'Ang dumi na ng market area natin.',
     status: 'in-progress',
     likes: 87,
     comments: 12,
@@ -271,7 +277,7 @@ const mockPosts: FeedPost[] = [
     subcategory: 'Transportation',
     location: 'Terminal',
     isVerifiedPost: false,
-    content: 'Sana madagdagan na ang jeepney routes papunta sa bagong subdivision.',
+    content: 'Sana madagdagan na ang jeepney routes.',
     image: {
       url: 'https://images.unsplash.com/photo-1517760444937-f6397edcbbcd?w=800',
       width: 16,
@@ -285,6 +291,52 @@ const mockPosts: FeedPost[] = [
     isSaved: false,
   },
 ];
+
+// Mock discussions data
+interface Discussion {
+  id: string;
+  author: {
+    name: string;
+    avatar: string;
+    color: string;
+  };
+  content: string;
+  timestamp: string;
+  likes: number;
+  isLiked: boolean;
+  replies?: Discussion[];
+}
+
+const mockDiscussions: Record<string, Discussion[]> = {
+  '1': [
+    {
+      id: 'd1',
+      author: { name: 'Shy Eagle', avatar: '🦅', color: 'from-red-400 to-red-600' },
+      content: 'Totoo yan! Kahapon lang ako pumunta dyan, 7:30am dumating ako tapos 12pm na ako natapos. Halos kalahating araw ko nasayang sa kakahintay. Sana dagdagan nila yung staff or improve yung sistema nila.',
+      timestamp: '11:35 AM',
+      likes: 106,
+      isLiked: false,
+      replies: [
+        {
+          id: 'd1r1',
+          author: { name: 'Gentle Bird', avatar: '🐦', color: 'from-gray-400 to-gray-600' },
+          content: 'Grabe naman kayo magreklamo! 3 hours lang yan, akala mo naman buong buhay mo nasayang. Eh kung nag-prepare ka ng maayos at nag-research, di sana mabilis lang yan. Mga tamad mag-google tapos pag natagalan, reklamo agad. Typical Pinoy mentality!',
+          timestamp: '12:22 PM',
+          likes: 106,
+          isLiked: false,
+        },
+        {
+          id: 'd1r2',
+          author: { name: 'Shy Eagle', avatar: '🦅', color: 'from-red-400 to-red-600' },
+          content: 'Excuse me?! 3 hours lang?! Ikaw ba naman mag-leave sa work, gastos pa pamasahe, tapos sasabihin mong \'3 hours lang\'?! At nag-research nga ako, complete lahat ng documents ko! Yung problema, yung sistema nila ang bulok, hindi ako! Wag kang assuming na tamad ako, baka ikaw yung walang alam sa hirap ng ordinaryong tao!',
+          timestamp: '12:29 PM',
+          likes: 106,
+          isLiked: false,
+        },
+      ],
+    },
+  ],
+};
 
 const trendingTopics = [
   { id: 1, icon: '🔥', text: 'bastos na employee sa city hall' },
@@ -311,6 +363,30 @@ export default function Home() {
   const [posts, setPosts] = useState(mockPosts);
   const [activePage, setActivePage] = useState('Home');
   const [myFeedbacksOpen, setMyFeedbacksOpen] = useState(false);
+  const [expandedPosts, setExpandedPosts] = useState<Set<string>>(new Set());
+  const [viewingPost, setViewingPost] = useState<string | null>(null);
+
+  const openPostView = (postId: string) => {
+    setViewingPost(postId);
+  };
+
+  const closePostView = () => {
+    setViewingPost(null);
+  };
+
+  const viewingPostData = viewingPost ? posts.find(p => p.id === viewingPost) : null;
+
+  const toggleExpanded = (postId: string) => {
+    setExpandedPosts(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(postId)) {
+        newSet.delete(postId);
+      } else {
+        newSet.add(postId);
+      }
+      return newSet;
+    });
+  };
 
   const toggleLike = (postId: string) => {
     setPosts(posts.map(p => 
@@ -366,25 +442,41 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Center: Navigation Tabs - centered in header */}
-          <TabGroup defaultIndex={1} className="absolute left-1/2 -translate-x-1/2">
-            <TabList className="flex items-center gap-4">
-              {feedTabs.map((tab) => (
-                <Tab
-                  key={tab}
-                  className={({ selected }) =>
-                    `px-2 py-2 text-sm transition-colors cursor-pointer outline-none ${
-                      selected
-                        ? 'text-blue-600 font-bold'
-                        : 'text-gray-400 hover:text-gray-600 font-medium'
-                    }`
-                  }
-                >
-                  {tab}
-                </Tab>
-              ))}
-            </TabList>
-          </TabGroup>
+          {/* Center: Navigation Tabs or Post Title */}
+          {viewingPost && viewingPostData ? (
+            <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-3">
+              <button 
+                onClick={closePostView}
+                className="p-1.5 hover:bg-gray-100 rounded-full cursor-pointer transition-colors"
+              >
+                <ArrowLeft className="w-5 h-5 text-gray-600" />
+              </button>
+              <span className="text-sm">
+                <span className="font-semibold text-foreground">{viewingPostData.author.name}</span>
+                <span className="text-gray-500 font-normal"> {viewingPostData.author.username}</span>
+                <span className="font-semibold text-foreground">'s feedback</span>
+              </span>
+            </div>
+          ) : (
+            <TabGroup defaultIndex={1} className="absolute left-1/2 -translate-x-1/2">
+              <TabList className="flex items-center gap-4">
+                {feedTabs.map((tab) => (
+                  <Tab
+                    key={tab}
+                    className={({ selected }) =>
+                      `px-2 py-2 text-sm transition-colors cursor-pointer outline-none ${
+                        selected
+                          ? 'text-blue-600 font-bold'
+                          : 'text-gray-400 hover:text-gray-600 font-medium'
+                      }`
+                    }
+                  >
+                    {tab}
+                  </Tab>
+                ))}
+              </TabList>
+            </TabGroup>
+          )}
         </div>
       </header>
 
@@ -416,19 +508,37 @@ export default function Home() {
               <SidebarItem icon={<HomeIcon className="w-5 h-5" />} label="Home" onClick={() => setActivePage('Home')} active={activePage === 'Home'} />
               <SidebarItem icon={<Compass className="w-5 h-5" />} label="Explore" onClick={() => setActivePage('Explore')} active={activePage === 'Explore'} />
               <SidebarItem icon={<Bell className="w-5 h-5" />} label="Notifications" onClick={() => setActivePage('Notifications')} active={activePage === 'Notifications'} />
+              <SidebarItem icon={<Users className="w-5 h-5" />} label="Following" onClick={() => setActivePage('Following')} active={activePage === 'Following'} />
+              <SidebarItem icon={<Bookmark className="w-5 h-5" />} label="Saved" onClick={() => setActivePage('Saved')} active={activePage === 'Saved'} />
             </nav>
 
-            <Separator className="my-3" />
+            <Separator className="my-3 bg-gray-200" />
 
-            {/* My Feedbacks - Collapsible Section */}
-            <div className="space-y-1">
+            {/* My Feedbacks Row with New Button */}
+            <div className="px-2 flex items-center justify-between">
               <div 
                 onClick={() => setMyFeedbacksOpen(!myFeedbacksOpen)}
-                className="flex items-center justify-between py-2 px-2 rounded-md hover:bg-muted/50 cursor-pointer"
+                className="flex items-center gap-1 py-2 px-2 rounded-md hover:bg-muted/50 cursor-pointer"
               >
                 <span className="text-sm font-medium">My Feedbacks</span>
                 <ChevronDown className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${myFeedbacksOpen ? 'rotate-180' : ''}`} />
               </div>
+              <button 
+                onClick={() => setActivePage('Create feedback')}
+                className={`flex items-center justify-center gap-1.5 px-3 rounded-lg font-medium text-xs transition-colors ${
+                  activePage === 'Create feedback' 
+                    ? 'bg-blue-600 text-white' 
+                    : 'bg-blue-500 hover:bg-blue-600 text-white'
+                }`}
+                style={{ height: 32 }}
+              >
+                <Pencil className="w-3.5 h-3.5 fill-current" />
+                New
+              </button>
+            </div>
+            
+            {/* My Feedbacks - Collapsible Section */}
+            <div className="px-2 space-y-1">
               
               {/* Collapsible content */}
               <div className={`overflow-hidden transition-all duration-300 ${myFeedbacksOpen ? 'max-h-48 opacity-100' : 'max-h-0 opacity-0'}`}>
@@ -454,28 +564,6 @@ export default function Home() {
                 </div>
               </div>
             </div>
-
-            <Separator className="my-3" />
-
-            {/* Secondary Navigation */}
-            <nav className="space-y-1">
-              <SidebarItem icon={<Users className="w-5 h-5" />} label="Following" onClick={() => setActivePage('Following')} active={activePage === 'Following'} />
-              <SidebarItem icon={<Bookmark className="w-5 h-5" />} label="Saved" onClick={() => setActivePage('Saved')} active={activePage === 'Saved'} />
-            </nav>
-          </div>
-
-          {/* Write Feedback Button */}
-          <div className="px-2">
-            <button 
-              onClick={() => setActivePage('Create feedback')}
-              className={`w-full flex items-center justify-center py-2.5 rounded-lg font-medium text-sm transition-colors ${
-                activePage === 'Create feedback' 
-                  ? 'bg-blue-600 text-white' 
-                  : 'bg-blue-500 hover:bg-blue-600 text-white'
-              }`}
-            >
-              Write a feedback
-            </button>
           </div>
 
           {/* User Profile - at bottom */}
@@ -551,177 +639,448 @@ export default function Home() {
             paddingBottom: '12px',
           }}
         >
-          <div className="space-y-3">
-            {/* Share Input */}
-            <Card className="border-0 shadow-sm" style={{ background: 'hsl(var(--background))' }}>
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3">
-                  <Avatar className="w-8 h-8">
-                    <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-500 text-white text-sm select-none cursor-default">
-                      ST
-                    </AvatarFallback>
-                  </Avatar>
-                  <div 
-                    className="flex-1 h-9 px-4 rounded-full flex items-center text-sm text-gray-400 cursor-pointer hover:bg-muted/80 border border-input"
-                    style={{ background: 'hsl(var(--background))' }}
-                  >
-                    Share your experience with us
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Button variant="ghost" size="icon" className="w-9 h-9 cursor-pointer">
-                      <ImageIcon className="w-5 h-5 text-blue-500" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="w-9 h-9 cursor-pointer">
-                      <MapPin className="w-5 h-5 text-red-500" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="w-9 h-9 cursor-pointer">
-                      <Sparkles className="w-5 h-5 text-amber-500" />
-                    </Button>
-                    <Button variant="ghost" size="icon" className="w-9 h-9 cursor-pointer">
-                      <Camera className="w-5 h-5 text-green-500" />
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Feed Posts */}
-            {posts.map(post => (
-              <Card key={post.id} className="border-0 shadow-sm" style={{ background: 'hsl(var(--background))' }}>
+          {viewingPost && viewingPostData ? (
+            /* Post View with Discussions */
+            <div className="space-y-3">
+              {/* Single Post */}
+              <Card className="border-0 shadow-sm" style={{ background: 'hsl(var(--background))' }}>
                 <CardContent className="p-0">
                   {/* Post Header */}
                   <div className="p-4 pb-3">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-3">
-                      <Avatar className="w-8 h-8">
-                        <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-500 text-white text-sm select-none cursor-default">
-                          {post.author.name.slice(0, 2).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-sm">{post.author.name}</span>
-                          <span className="text-muted-foreground text-sm">{post.author.username}</span>
-                          <span className="text-muted-foreground text-sm">·</span>
-                          <button 
-                            onClick={() => toggleFollow(post.id)}
-                            className={`text-sm font-medium cursor-pointer ${post.isFollowing ? 'text-foreground' : 'text-blue-500'}`}
-                          >
-                            {post.isFollowing ? 'Unfollow' : 'Follow'}
-                          </button>
-                        </div>
-                        <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                          <span className="text-xs text-muted-foreground">{post.timestamp}</span>
-                          <span className="text-muted-foreground">·</span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-400 text-gray-700">
-                            {categoryIcons[post.category]}
-                            {post.category}
-                          </span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-400 text-gray-700">
-                            <Grid2X2 className="w-3 h-3" />
-                            {post.subcategory}
-                          </span>
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-400 text-gray-700">
-                            <MapPin className="w-3 h-3" />
-                            {post.location}
-                          </span>
-                          {post.isVerifiedPost && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-blue-500 text-white">
-                              <CheckCircle2 className="w-3 h-3" />
-                              Verified post
+                        <Avatar className="w-8 h-8">
+                          <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-500 text-white text-sm select-none cursor-default">
+                            {viewingPostData.author.name.slice(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-sm">{viewingPostData.author.name}</span>
+                            <span className="text-muted-foreground text-sm">{viewingPostData.author.username}</span>
+                            <span className="text-muted-foreground text-sm">·</span>
+                            <button 
+                              onClick={() => toggleFollow(viewingPostData.id)}
+                              className={`text-sm font-medium cursor-pointer ${viewingPostData.isFollowing ? 'text-foreground' : 'text-blue-500'}`}
+                            >
+                              {viewingPostData.isFollowing ? 'Unfollow' : 'Follow'}
+                            </button>
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <span className="text-xs text-muted-foreground">{viewingPostData.timestamp}</span>
+                            <span className="text-muted-foreground">·</span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-400 text-gray-700">
+                              {categoryIcons[viewingPostData.category]}
+                              {viewingPostData.category}
                             </span>
-                          )}
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-400 text-gray-700">
+                              <Grid2X2 className="w-3 h-3" />
+                              {viewingPostData.subcategory}
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-400 text-gray-700">
+                              <MapPin className="w-3 h-3" />
+                              {viewingPostData.location}
+                            </span>
+                            {viewingPostData.isVerifiedPost && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-blue-500 text-white">
+                                <CheckCircle2 className="w-3 h-3" />
+                                Verified post
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
+                      <button 
+                        onClick={() => toggleSave(viewingPostData.id)}
+                        className={`group relative flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-muted/50 cursor-pointer transition-colors ${viewingPostData.isSaved ? 'text-blue-500' : 'text-muted-foreground'}`}
+                      >
+                        <Bookmark className={`w-5 h-5 ${viewingPostData.isSaved ? 'fill-current' : ''}`} />
+                      </button>
                     </div>
+
+                    {/* Post Content - Full, no truncation */}
+                    <div className="mt-3">
+                      <p className="text-sm leading-relaxed">{viewingPostData.content}</p>
+                    </div>
+                  </div>
+
+                  {/* Post Image */}
+                  {viewingPostData.image && (
+                    viewingPostData.image.height >= viewingPostData.image.width ? (
+                      <div 
+                        className="relative w-full aspect-square overflow-hidden"
+                        style={{ backgroundColor: viewingPostData.image.dominantColor || '#e5e7eb' }}
+                      >
+                        <img 
+                          src={viewingPostData.image.url}
+                          alt="Post image"
+                          className="absolute inset-y-0 left-1/2 -translate-x-1/2 h-full w-auto"
+                        />
+                      </div>
+                    ) : (
+                      <div className="relative w-full">
+                        <img 
+                          src={viewingPostData.image.url}
+                          alt="Post image"
+                          className="w-full h-auto"
+                        />
+                      </div>
+                    )
+                  )}
+
+                  {/* Verification & Resolution Status */}
+                  <div className="space-y-2">
+                    {!viewingPostData.isVerifiedPost && (
+                      <div className="flex items-center justify-between bg-green-50 px-4 py-3">
+                        <span className="text-sm text-muted-foreground">Help us verify this information</span>
+                        <Button variant="ghost" size="sm" className="text-green-600 font-medium cursor-pointer hover:text-green-700 hover:bg-green-100">
+                          Confirm
+                        </Button>
+                      </div>
+                    )}
+                    {viewingPostData.isVerifiedPost && viewingPostData.status && (
+                      <div className="flex items-center justify-between bg-blue-50 px-4 py-3">
+                        <span className="text-sm text-foreground">
+                          This feedback is {viewingPostData.status === 'in-progress' ? 'in progress' : viewingPostData.status === 'on-hold' ? 'on hold' : 'resolved'}.
+                        </span>
+                        <Button variant="ghost" size="sm" className="text-blue-600 font-medium cursor-pointer hover:text-blue-700 hover:bg-blue-100">
+                          View details
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+
+                  <Separator />
+
+                  {/* Post Actions */}
+                  <div className="px-4 py-3 flex items-center justify-around">
                     <button 
-                      onClick={() => toggleSave(post.id)}
-                      className={`group relative flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-muted/50 cursor-pointer transition-colors ${post.isSaved ? 'text-blue-500' : 'text-muted-foreground'}`}
+                      onClick={() => toggleLike(viewingPostData.id)}
+                      className={`group relative flex items-center gap-2 text-sm cursor-pointer transition-colors ${viewingPostData.isLiked ? 'text-red-500' : 'text-gray-500 hover:text-red-500'}`}
                     >
-                      <Bookmark className={`w-5 h-5 ${post.isSaved ? 'fill-current' : ''}`} />
-                      <span className="absolute top-full mt-1 left-1/2 -translate-x-1/2 text-xs bg-gray-800 text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">{post.isSaved ? 'Unsave' : 'Save'}</span>
+                      <Heart className={`w-5 h-5 ${viewingPostData.isLiked ? 'fill-current' : ''}`} />
+                      <span>{viewingPostData.likes}</span>
+                    </button>
+                    <div className="flex items-center gap-2 text-sm text-blue-500">
+                      <MessageCircle className="w-4 h-4" />
+                      <span>{viewingPostData.comments}</span>
+                    </div>
+                    <button className="group relative flex items-center gap-2 text-sm text-gray-500 hover:text-green-500 cursor-pointer transition-colors">
+                      <Repeat2 className="w-5 h-5" />
+                      <span>{viewingPostData.shares}</span>
+                    </button>
+                    <button className="group relative flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 cursor-pointer transition-colors">
+                      <MoreHorizontal className="w-5 h-5" />
                     </button>
                   </div>
 
-                  {/* Post Content */}
-                  <p className="mt-3 text-sm leading-relaxed">{post.content}</p>
-                </div>
+                  <Separator />
 
-                {/* Post Image */}
-                {post.image && (
-                  post.image.height > post.image.width ? (
-                    // Portrait: Square container with dominant color fill on sides
+                  {/* Discussions Section */}
+                  <div className="p-4">
+                    <h3 className="font-semibold text-sm mb-4">{viewingPostData.comments} Discussions</h3>
+                    
+                    {/* Comment Input */}
+                    <div className="flex items-center gap-2 mb-4">
+                      <Avatar className="w-8 h-8 flex-shrink-0">
+                        <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-500 text-white text-sm">
+                          ST
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1 flex items-center bg-gray-100 rounded-full px-4 py-2">
+                        <input 
+                          type="text"
+                          placeholder="Write a comment..."
+                          className="flex-1 bg-transparent text-sm outline-none placeholder:text-gray-500"
+                        />
+                        <div className="flex items-center gap-1 ml-2">
+                          <button className="p-1.5 hover:bg-gray-200 rounded-full cursor-pointer">
+                            <Smile className="w-5 h-5 text-gray-500" />
+                          </button>
+                          <button className="p-1.5 hover:bg-gray-200 rounded-full cursor-pointer">
+                            <Camera className="w-5 h-5 text-gray-500" />
+                          </button>
+                          <button className="p-1.5 hover:bg-gray-200 rounded-full cursor-pointer">
+                            <Sticker className="w-5 h-5 text-gray-500" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Comments List */}
+                    <div className="space-y-3">
+                      {(mockDiscussions[viewingPost] || []).map((discussion) => (
+                        <div key={discussion.id} className="space-y-1">
+                          {/* Main Comment */}
+                          <div className="flex gap-2">
+                            <Avatar className="w-8 h-8 flex-shrink-0 mt-0.5">
+                              <AvatarFallback className={`bg-gradient-to-br ${discussion.author.color} text-white text-sm`}>
+                                {discussion.author.avatar}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1 min-w-0">
+                              <div className="inline-block bg-gray-100 rounded-2xl px-3 py-2 max-w-full">
+                                <p className="font-semibold text-[13px] text-gray-900">{discussion.author.name}</p>
+                                <p className="text-[15px] text-gray-900">{discussion.content}</p>
+                              </div>
+                              <div className="flex items-center gap-3 mt-1 ml-1">
+                                <span className="text-xs text-gray-500">{discussion.timestamp}</span>
+                                <button className="text-xs font-semibold text-gray-500 hover:underline cursor-pointer">Like</button>
+                                <button className="text-xs font-semibold text-gray-500 hover:underline cursor-pointer">Reply</button>
+                                {discussion.likes > 0 && (
+                                  <div className="flex items-center gap-1 ml-auto">
+                                    <span className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+                                      <ThumbsUp className="w-2.5 h-2.5 text-white fill-white" />
+                                    </span>
+                                    <span className="text-xs text-gray-500">{discussion.likes}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Replies */}
+                          {discussion.replies && discussion.replies.length > 0 && (
+                            <div className="ml-10 space-y-1 relative">
+                              <div className="absolute left-[-16px] top-0 bottom-4 w-0.5 bg-gray-200" />
+                              {discussion.replies.map((reply) => (
+                                <div key={reply.id} className="flex gap-2 relative">
+                                  <div className="absolute left-[-16px] top-4 w-3 h-0.5 bg-gray-200" />
+                                  <Avatar className="w-7 h-7 flex-shrink-0 mt-0.5">
+                                    <AvatarFallback className={`bg-gradient-to-br ${reply.author.color} text-white text-xs`}>
+                                      {reply.author.avatar}
+                                    </AvatarFallback>
+                                  </Avatar>
+                                  <div className="flex-1 min-w-0">
+                                    <div className="inline-block bg-gray-100 rounded-2xl px-3 py-2 max-w-full">
+                                      <p className="font-semibold text-[13px] text-gray-900">{reply.author.name}</p>
+                                      <p className="text-[15px] text-gray-900">{reply.content}</p>
+                                    </div>
+                                    <div className="flex items-center gap-3 mt-1 ml-1">
+                                      <span className="text-xs text-gray-500">{reply.timestamp}</span>
+                                      <button className="text-xs font-semibold text-gray-500 hover:underline cursor-pointer">Like</button>
+                                      <button className="text-xs font-semibold text-gray-500 hover:underline cursor-pointer">Reply</button>
+                                      {reply.likes > 0 && (
+                                        <div className="flex items-center gap-1 ml-auto">
+                                          <span className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+                                            <ThumbsUp className="w-2.5 h-2.5 text-white fill-white" />
+                                          </span>
+                                          <span className="text-xs text-gray-500">{reply.likes}</span>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+
+                      {/* Empty state */}
+                      {(!mockDiscussions[viewingPost] || mockDiscussions[viewingPost].length === 0) && (
+                        <div className="text-center py-8 text-gray-500">
+                          <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                          <p className="font-medium">No comments yet</p>
+                          <p className="text-sm mt-1">Be the first to comment.</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          ) : (
+            /* Feed View */
+            <div className="space-y-3">
+              {/* Share Input */}
+              <Card className="border-0 shadow-sm" style={{ background: 'hsl(var(--background))' }}>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3">
+                    <Avatar className="w-8 h-8">
+                      <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-500 text-white text-sm select-none cursor-default">
+                        ST
+                      </AvatarFallback>
+                    </Avatar>
                     <div 
-                      className="relative w-full aspect-square overflow-hidden"
-                      style={{ backgroundColor: post.image.dominantColor || '#e5e7eb' }}
+                      className="flex-1 h-9 px-4 rounded-full flex items-center text-sm text-gray-400 cursor-pointer hover:bg-muted/80 border border-input"
+                      style={{ background: 'hsl(var(--background))' }}
                     >
-                      <img 
-                        src={post.image.url}
-                        alt="Post image"
-                        className="absolute inset-y-0 left-1/2 -translate-x-1/2 h-full w-auto"
-                      />
+                      Share your experience with us
                     </div>
-                  ) : (
-                    // Landscape or Square: Container follows image aspect ratio
-                    <div className="relative w-full overflow-hidden">
-                      <img 
-                        src={post.image.url}
-                        alt="Post image"
-                        className="w-full h-auto"
-                      />
-                    </div>
-                  )
-                )}
-
-                {/* Verification & Resolution Status */}
-                <div className="space-y-2">
-                  {!post.isVerifiedPost && (
-                    <div className="flex items-center justify-between bg-green-50 px-4 py-3">
-                      <span className="text-sm text-muted-foreground">Help us verify this information</span>
-                      <Button variant="ghost" size="sm" className="text-green-600 font-medium cursor-pointer hover:text-green-700 hover:bg-green-100">
-                        Confirm
+                    <div className="flex items-center gap-0.5">
+                      <Button variant="ghost" size="icon" className="w-8 h-8 cursor-pointer hover:bg-blue-50">
+                        <ImageIcon className="w-5 h-5 text-blue-500" strokeWidth={2.25} />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="w-8 h-8 cursor-pointer hover:bg-red-50">
+                        <MapPin className="w-5 h-5 text-red-500" strokeWidth={2.25} />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="w-8 h-8 cursor-pointer hover:bg-amber-50">
+                        <Megaphone className="w-5 h-5 text-amber-500" strokeWidth={2.25} />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="w-8 h-8 cursor-pointer hover:bg-green-50">
+                        <Grid2X2 className="w-5 h-5 text-green-500" strokeWidth={2.25} />
                       </Button>
                     </div>
-                  )}
-                  {post.isVerifiedPost && post.status && (
-                    <div className="flex items-center justify-between bg-blue-50 px-4 py-3">
-                      <span className="text-sm text-foreground">
-                        This feedback is {post.status === 'in-progress' ? 'in progress' : post.status === 'on-hold' ? 'on hold' : 'resolved'}.
-                      </span>
-                      <Button variant="ghost" size="sm" className="text-blue-600 font-medium cursor-pointer hover:text-blue-700 hover:bg-blue-100">
-                        View details
-                      </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Feed Posts */}
+              {posts.map(post => (
+                <Card key={post.id} className="border-0 shadow-sm" style={{ background: 'hsl(var(--background))' }}>
+                  <CardContent className="p-0">
+                    {/* Post Header */}
+                    <div className="p-4 pb-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-3">
+                        <Avatar className="w-8 h-8">
+                          <AvatarFallback className="bg-gradient-to-br from-cyan-400 to-blue-500 text-white text-sm select-none cursor-default">
+                            {post.author.name.slice(0, 2).toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-sm">{post.author.name}</span>
+                            <span className="text-muted-foreground text-sm">{post.author.username}</span>
+                            <span className="text-muted-foreground text-sm">·</span>
+                            <button 
+                              onClick={() => toggleFollow(post.id)}
+                              className={`text-sm font-medium cursor-pointer ${post.isFollowing ? 'text-foreground' : 'text-blue-500'}`}
+                            >
+                              {post.isFollowing ? 'Unfollow' : 'Follow'}
+                            </button>
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <span className="text-xs text-muted-foreground">{post.timestamp}</span>
+                            <span className="text-muted-foreground">·</span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-400 text-gray-700">
+                              {categoryIcons[post.category]}
+                              {post.category}
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-400 text-gray-700">
+                              <Grid2X2 className="w-3 h-3" />
+                              {post.subcategory}
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium border border-gray-400 text-gray-700">
+                              <MapPin className="w-3 h-3" />
+                              {post.location}
+                            </span>
+                            {post.isVerifiedPost && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-blue-500 text-white">
+                                <CheckCircle2 className="w-3 h-3" />
+                                Verified post
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      <button 
+                        onClick={() => toggleSave(post.id)}
+                        className={`group relative flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-muted/50 cursor-pointer transition-colors ${post.isSaved ? 'text-blue-500' : 'text-muted-foreground'}`}
+                      >
+                        <Bookmark className={`w-5 h-5 ${post.isSaved ? 'fill-current' : ''}`} />
+                        <span className="absolute top-full mt-1 left-1/2 -translate-x-1/2 text-xs bg-gray-800 text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">{post.isSaved ? 'Unsave' : 'Save'}</span>
+                      </button>
                     </div>
+
+                    {/* Post Content */}
+                    <div className="mt-3">
+                      <p className={`text-sm leading-relaxed ${!expandedPosts.has(post.id) ? 'line-clamp-2' : ''}`}>
+                        {post.content}
+                      </p>
+                      {post.content.length > 120 && (
+                        <button 
+                          onClick={() => toggleExpanded(post.id)}
+                          className="text-sm text-blue-500 font-medium cursor-pointer hover:underline mt-1"
+                        >
+                          {expandedPosts.has(post.id) ? 'Show less' : 'Show more'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Post Image */}
+                  {post.image && (
+                    post.image.height >= post.image.width ? (
+                      <div 
+                        className="relative w-full aspect-square overflow-hidden"
+                        style={{ backgroundColor: post.image.dominantColor || '#e5e7eb' }}
+                      >
+                        <img 
+                          src={post.image.url}
+                          alt="Post image"
+                          className="absolute inset-y-0 left-1/2 -translate-x-1/2 h-full w-auto"
+                        />
+                      </div>
+                    ) : (
+                      <div className="relative w-full">
+                        <img 
+                          src={post.image.url}
+                          alt="Post image"
+                          className="w-full h-auto"
+                        />
+                      </div>
+                    )
                   )}
-                </div>
 
-                <Separator />
+                  {/* Verification & Resolution Status */}
+                  <div className="space-y-2">
+                    {!post.isVerifiedPost && (
+                      <div className="flex items-center justify-between bg-green-50 px-4 py-3">
+                        <span className="text-sm text-muted-foreground">Help us verify this information</span>
+                        <Button variant="ghost" size="sm" className="text-green-600 font-medium cursor-pointer hover:text-green-700 hover:bg-green-100">
+                          Confirm
+                        </Button>
+                      </div>
+                    )}
+                    {post.isVerifiedPost && post.status && (
+                      <div className="flex items-center justify-between bg-blue-50 px-4 py-3">
+                        <span className="text-sm text-foreground">
+                          This feedback is {post.status === 'in-progress' ? 'in progress' : post.status === 'on-hold' ? 'on hold' : 'resolved'}.
+                        </span>
+                        <Button variant="ghost" size="sm" className="text-blue-600 font-medium cursor-pointer hover:text-blue-700 hover:bg-blue-100">
+                          View details
+                        </Button>
+                      </div>
+                    )}
+                  </div>
 
-                {/* Post Actions */}
-                <div className="px-4 py-3 flex items-center justify-around">
-                  <button 
-                    onClick={() => toggleLike(post.id)}
-                    className={`group relative flex items-center gap-2 text-sm cursor-pointer transition-colors ${post.isLiked ? 'text-red-500' : 'text-muted-foreground hover:text-red-500'}`}
-                  >
-                    <Heart className={`w-5 h-5 ${post.isLiked ? 'fill-current' : ''}`} />
-                    <span>{post.likes}</span>
-                    <span className="absolute top-full mt-1 left-1/2 -translate-x-1/2 text-xs bg-gray-800 text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">{post.isLiked ? 'Unlike' : 'Like'}</span>
-                  </button>
-                  <button className="group relative flex items-center gap-2 text-sm text-muted-foreground hover:text-primary cursor-pointer transition-colors">
-                    <MessageCircle className="w-5 h-5" />
-                    <span>{post.comments}</span>
-                    <span className="absolute top-full mt-1 left-1/2 -translate-x-1/2 text-xs bg-gray-800 text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">Discussions</span>
-                  </button>
-                  <button className="group relative flex items-center gap-2 text-sm text-muted-foreground hover:text-primary cursor-pointer transition-colors">
-                    <Share2 className="w-5 h-5" />
-                    <span>{post.shares}</span>
-                    <span className="absolute top-full mt-1 left-1/2 -translate-x-1/2 text-xs bg-gray-800 text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">Share</span>
-                  </button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-          </div>
+                  <Separator />
+
+                  {/* Post Actions */}
+                  <div className="px-4 py-3 flex items-center justify-around">
+                    <button 
+                      onClick={() => toggleLike(post.id)}
+                      className={`group relative flex items-center gap-2 text-sm cursor-pointer transition-colors ${post.isLiked ? 'text-red-500' : 'text-gray-500 hover:text-red-500'}`}
+                    >
+                      <Heart className={`w-5 h-5 ${post.isLiked ? 'fill-current' : ''}`} />
+                      <span>{post.likes}</span>
+                      <span className="absolute top-full mt-1 left-1/2 -translate-x-1/2 text-xs bg-gray-800 text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">{post.isLiked ? 'Unlike' : 'Like'}</span>
+                    </button>
+                    <button 
+                      onClick={() => openPostView(post.id)}
+                      className="group relative flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 cursor-pointer transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      <span>{post.comments}</span>
+                      <span className="absolute top-full mt-1 left-1/2 -translate-x-1/2 text-xs bg-gray-800 text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">Discussions</span>
+                    </button>
+                    <button className="group relative flex items-center gap-2 text-sm text-gray-500 hover:text-green-500 cursor-pointer transition-colors">
+                      <Repeat2 className="w-5 h-5" />
+                      <span>{post.shares}</span>
+                      <span className="absolute top-full mt-1 left-1/2 -translate-x-1/2 text-xs bg-gray-800 text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">Repost</span>
+                    </button>
+                    <button className="group relative flex items-center gap-2 text-sm text-gray-500 hover:text-gray-700 cursor-pointer transition-colors">
+                      <MoreHorizontal className="w-5 h-5" />
+                      <span className="absolute top-full mt-1 left-1/2 -translate-x-1/2 text-xs bg-gray-800 text-white px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">More</span>
+                    </button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+            </div>
+          )}
         </main>
 
         {/* Right Sidebar */}

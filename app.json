@@ -1,0 +1,10 @@
+{
+  "android": {
+    "package": "com.anonymous.citisense"
+  },
+  "extra": {
+    "eas": {
+      "projectId": "2bd364eb-f494-4519-ad52-8ac7e7c4a7da"
+    }
+  }
+}

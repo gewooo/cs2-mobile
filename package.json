@@ -19,12 +19,14 @@
     "@radix-ui/react-tabs": "^1.1.13",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "expo": "^55.0.4",
     "lucide-react": "^0.575.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-native-web": "^0.21.2",
     "tailwind-merge": "^3.5.0",
-    "ver": "^6.0.2"
+    "ver": "^6.0.2",
+    "react-native": "0.83.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
